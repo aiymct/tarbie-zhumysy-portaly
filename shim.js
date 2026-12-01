@@ -9,7 +9,7 @@
     messagingSenderId: "943023774404",
     appId: "1:943023774404:web:f486a5068f10c906684791"
   };
-  var ADMIN_HASH = ""; // SHA-256 пароля администратора/мұғалім (hex)
+  var ADMIN_HASH = "2fa5da6868da7f53c4cb3ad6e8d6ace7cfb13c00de3fcc56fcea39e0d9b3d8cf"; // SHA-256 пароля администратора/мұғалім (hex)
 
   // --- sync SHA-256 ---
   function sha256(s) {
