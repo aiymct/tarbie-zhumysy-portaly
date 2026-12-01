@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="shim.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChemLab AI – Виртуалды химия зертханасы</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f8f6;--card:#fff;--tx:#14302a;--mu:#5a7770;--ac:#0f9d78;--ac2:#6a4cff;--bd:#d6e5df;--ok:#12a150;--er:#d93b3b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a17;--tx:#e4f3ee;--mu:#93b2a9;--bd:#27403a;--card:#162622;color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34zM28 100L0 84V66l28 16 28-16v18z' fill='none' stroke='%230f9d78' stroke-opacity='.1'/%3E%3C/svg%3E")}
+.hero{background:linear-gradient(135deg,#0b3d3a,#0f9d78 55%,#6a4cff);color:#fff;padding:26px 16px 32px;border-radius:0 0 28px 28px}
+.hw{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.hero h1{margin:0;font-size:1.9rem;font-weight:800}.hero p{margin:6px 0 10px;opacity:.93;font-size:.92rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{background:rgba(255,255,255,.18);padding:4px 10px;border-radius:14px;font-size:.78rem}
+.art{width:190px;flex:none}@media(max-width:560px){.art{display:none}}
+.steps{display:flex;gap:4px;text-align:center;font-size:.78rem;isolation:isolate}.steps div{flex:1;position:relative}
+.steps div+div::before{content:"";position:absolute;top:19px;left:-50%;width:100%;height:3px;background:var(--bd);z-index:-1}
+.steps i{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 4px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-style:normal;font-weight:800}
+.msg{padding:10px 12px;border-radius:14px;margin:8px 0;max-width:88%;white-space:pre-wrap}.msg.u{background:var(--ac);color:#fff;margin-left:auto}.msg.a{background:var(--bg);border:1px solid var(--bd)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-size:1.6rem;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;z-index:9}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:none;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:8px 14px;border-radius:20px;cursor:pointer;font-size:.9rem}
+nav button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+main{max-width:860px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(15,157,120,.08)}
+h2{margin:0 0 8px;font-size:1.15rem}h3{margin:14px 0 6px;font-size:1rem}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.tile{cursor:pointer;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:18px;padding:16px;font:inherit;position:relative;overflow:hidden;transition:transform .15s}.tile:hover{transform:translateY(-3px)}
+.tile::after{content:"";position:absolute;right:-18px;top:-18px;width:84px;height:84px;background:linear-gradient(135deg,var(--ac),var(--ac2));opacity:.18;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.tile{font-size:1.7rem}.tile b{display:block;font-size:1.05rem;margin:4px 0}.tile span{color:var(--mu);font-size:.85rem;display:block;line-height:1.3}
+.btn{background:var(--ac);color:#fff;border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-size:.95rem}
+.btn.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.pill{display:inline-block;padding:5px 10px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);margin:3px;font-size:.85rem}.pill.off{opacity:.35;filter:grayscale(1)}
+@media print{nav,.hero,.fab,.btn,#qrp .card:first-child{display:none!important}}
+@media print{body.prl main>section{display:none!important}body.prl #teacher{display:block!important}body.prl #teacher .card:not(.rcard){display:none!important}body.prl nav,body.prl .hero,body.prl .fab{display:none!important}body.prl #rlist button{display:none}}
+.pill:empty{display:none}
+.btn.on{background:var(--ac);color:#fff}
+select{padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+input[type=range]{width:100%}
+input[type=text],input[type=number],textarea{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit}
+.lab{display:grid;gap:16px;grid-template-columns:1fr 1fr}@media(max-width:620px){.lab{grid-template-columns:1fr}}
+.mu{color:var(--mu);font-size:.85rem}.big{font-size:1.8rem;font-weight:700}
+.q{margin-bottom:14px}.q label{display:block;padding:6px 8px;border-radius:8px;cursor:pointer}.q label:hover{background:var(--bg)}
+.ok{color:var(--ok)}.er{color:var(--er)}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .3s}
+#qr{display:flex;justify-content:center;padding:14px;background:#fff;border-radius:12px;width:fit-content;margin:12px auto}
+</style>
+</head>
+<body>
+<header class="hero"><div class="hw"><div><h1>⚗️ ChemLab AI</h1><p>Жасанды интеллект – химияны оқытудағы инновациялық құрал: жобалық-зерттеу құзыреттілігін дамыту</p><div class="chips"><span>🧪 24 зертхана</span><span>🧬 15 үшөлшемді модель</span><span>🤖 ЖИ көмекші</span><span>📡 Тірі рейтинг</span></div></div>
+<svg class="art" viewBox="0 0 240 190"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cf5d0"/><stop offset="1" stop-color="#8a6dff"/></linearGradient></defs>
+<path d="M95 20h30v50l45 85a12 12 0 0 1-10 17H60a12 12 0 0 1-10-17l45-85z" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="3"/>
+<path d="M72 118h76l22 42a10 10 0 0 1-8 14H58a10 10 0 0 1-8-14z" fill="url(#lg)"/>
+<circle cx="100" cy="138" r="5" fill="#fff" opacity=".85"/><circle cx="126" cy="128" r="3.5" fill="#fff" opacity=".85"/><circle cx="116" cy="152" r="4" fill="#fff" opacity=".85"/><circle cx="108" cy="96" r="3" fill="#fff" opacity=".6"/>
+<path d="M200 22l17 10v20l-17 10-17-10V32z" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="200" cy="42" r="5" fill="#fff"/>
+<g transform="translate(36 52)"><ellipse rx="26" ry="10" fill="none" stroke="#fff" opacity=".75" transform="rotate(30)"/><ellipse rx="26" ry="10" fill="none" stroke="#fff" opacity=".75" transform="rotate(-30)"/><circle r="5" fill="#ffd21f"/></g>
+<line x1="205" y1="118" x2="226" y2="140" stroke="#fff" stroke-width="3"/><circle cx="205" cy="118" r="10" fill="#fff" opacity=".9"/><circle cx="226" cy="140" r="7" fill="#ff6b6b"/></svg></div></header>
+<button class="fab" id="fab" title="ЖИ көмекші">🤖</button>
+<div id="gate" style="display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px">
+<div style="max-width:420px;margin:24px auto"><div class="card" style="text-align:center"><div style="font-size:3rem">⚗️</div><h2>ChemLab AI</h2>
+<p class="mu">Мұғалім берген жеке кодыңызды енгізіңіз</p>
+<input type="text" id="gcode" placeholder="XXXX-XXXX" maxlength="12" autocomplete="off" style="text-align:center;font-size:1.3rem;letter-spacing:2px;text-transform:uppercase"><br><br>
+<button class="btn" id="glogin" style="width:100%">Кіру</button><p id="gmsg" class="mu"></p><hr style="border:0;border-top:1px solid var(--bd)">
+<p class="mu">Коды жоқ па? Қонақ ретінде кіріңіз:</p><input type="text" id="gname" maxlength="24" placeholder="Есіміңіз"><br><br>
+<button class="btn s" id="gguest" style="width:100%">Қонақ ретінде жалғастыру</button><br><br><button class="btn s" id="gteach" style="width:100%">👩‍🏫 Мұғалім ретінде кіру</button></div></div></div>
+<nav id="nav"></nav>
+<main>
+
+<section id="home" class="on">
+ <div class="card"><h2>Қош келдіңіз!</h2>
+ <p>Бұл платформада оқушы QR-код арқылы кіріп, виртуалды зертханалық жұмыс жасайды, тапсырма орындайды және өз зерттеу жобасын жүргізеді.</p></div>
+ <div class="card"><h2>🏆 Менің жетістіктерім</h2><div id="stat"></div></div>
+ <div class="grid">
+  <button class="tile" data-go="mol">🧬<b>3D молекулалар</b><span>15 модель: айналдыр, геометриясын тап</span></button>
+    <button class="tile" data-go="labs">🧪<b>24 виртуалды зертхана</b><span>Химияның барлық негізгі тақырыбы: pH, электролиз, газдар, термохимия, органика...</span></button>
+  <button class="tile" data-go="ai">🤖<b>ЖИ көмекші</b><span>Кеңес, түсіндіру, жобаға пікір</span></button>
+  <button class="tile" data-go="probs">🧮<b>Есептер</b><span>Химиялық және эксперименттік есептер</span></button>
+  <button class="tile" data-go="rxn">⚗️<b>Реакциялар</b><span>Теңестіру, реакция түрлері</span></button>
+  <button class="tile" data-go="games">🎮<b>Ойындар</b><span>Жұп тап, блиц, сөз жұмбағы</span></button>
+  <button class="tile" data-go="react">⚛️<b>Реакция 3D</b><span>2H₂ + O₂ → 2H₂O анимациясы</span></button>
+  <button class="tile" data-go="quest">🔐<b>Квест</b><span>Лабораториядан қашу, таймер</span></button>
+  <button class="tile" data-go="res">🏆<b>Нәтиже</b><span>XP, бейдж, сертификат, радар</span></button>
+  <button class="tile" data-go="tasks">📝<b>Тапсырмалар</b><span>17 тақырып, 68 тапсырма: тест, сәйкестендіру, толтыру, ашық сұрақ</span></button>
+  <button class="tile" data-go="proj">🔬<b>Зерттеу жобасы</b><span>Мәселе → гипотеза → тәжірибе → қорытынды</span></button>
+  <button class="tile" data-go="qrp">📱<b>QR-код</b><span>Оқушыларға кіру сілтемесі</span></button>
+ </div>
+ <div class="card" style="margin-top:14px"><h3>Жобалық-зерттеу циклі</h3><div class="steps"><div><i>1</i>Мәселе</div><div><i>2</i>Гипотеза</div><div><i>3</i>Тәжірибе</div><div><i>4</i>Талдау</div><div><i>5</i>Қорытынды</div></div></div>
+</section>
+
+<section id="lab">
+ <div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>1. Титрлеу: HCl + NaOH</h2>
+ <p class="mu">Колбада 25 мл 0,1 М HCl және фенолфталеин бар. Бюреткадан 0,1 М NaOH қосыңыз.</p>
+ <div class="lab">
+  <div><svg viewBox="0 0 200 230" width="100%" style="max-width:260px;display:block;margin:auto">
+   <rect x="92" y="4" width="16" height="50" rx="3" fill="none" stroke="currentColor" opacity=".5"/>
+   <path d="M100 54v10" stroke="currentColor" opacity=".5"/>
+   <path d="M80 70h40v40l45 85a12 12 0 0 1-10 17H45a12 12 0 0 1-10-17l45-85z" fill="none" stroke="currentColor" stroke-width="3"/>
+   <path id="liq" d="M62 150h76l27 45a12 12 0 0 1-10 17H45a12 12 0 0 1-10-17z" fill="#cfe9ff" opacity=".8"/>
+   <text x="100" y="226" text-anchor="middle" font-size="11" fill="currentColor">колба</text></svg></div>
+  <div>
+   <div class="mu">Қосылған NaOH көлемі</div><div class="big"><span id="vv">0.0</span> мл</div>
+   <input type="range" id="vol" min="0" max="50" step="0.1" value="0">
+   <div style="margin:8px 0"><button class="btn s" id="m1">−1 мл</button> <button class="btn s" id="p1">+1 мл</button> <button class="btn s" id="p01">+0,1</button></div>
+   <div class="mu">pH</div><div class="big" id="ph">1.00</div><div id="note" class="mu"></div>
+  </div></div>
+ <h3>Титрлеу қисығы</h3>
+ <svg id="curve" viewBox="0 0 400 200" width="100%" style="background:var(--bg);border-radius:10px"></svg>
+ <h3>Тапсырма</h3>
+ <p>Эквивалентті нүкте қай көлемде болады? (мл)</p>
+ <div style="display:flex;gap:8px"><input type="number" id="eq" placeholder="мл" step="0.1"><button class="btn" id="chk">Тексеру</button></div>
+ <p id="eqr"></p></div>
+</section>
+
+<section id="lab2">
+ <div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>2. pH және универсал индикатор</h2>
+ <p class="mu">Алдымен болжам жасаңыз (гипотеза), содан кейін затқа индикатор тамызыңыз.</p>
+ <h3>1) Болжам</h3>
+ <label><input type="radio" name="pr" value="қышқыл" checked> қышқыл</label> <label><input type="radio" name="pr" value="бейтарап"> бейтарап</label> <label><input type="radio" name="pr" value="сілтілік"> сілтілік</label>
+ <h3>2) Затты таңда</h3><div id="subs" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+ <div id="tubes" style="display:flex;gap:6px;align-items:flex-end;margin:14px 0;min-height:90px"></div>
+ <p id="l2r" class="big"></p><p class="mu" id="l2s"></p></div>
+</section>
+
+<section id="labs"><div class="card"><h2>Зертханалар</h2><p class="mu">Жұмысты таңдаңыз. Әрқайсысында эксперимент және тексерілетін тапсырма бар.</p></div><div class="grid" id="hub"></div></section>
+
+<section id="lab3"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>3. Металдардың белсенділігі</h2>
+<p class="mu">Металды тұз ерітіндісіне салыңыз. Реакция жүре ме?</p>
+<h3>Металл</h3><div id="mt" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<h3>Ерітінді</h3><div id="ms" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<p id="m3r" style="min-height:3em;margin-top:12px"></p><div id="m3l" class="mu"></div>
+<h3>Тапсырма</h3><p>Тәжірибелер негізінде ең белсенді металды көрсетіңіз:</p>
+<select id="t3"></select> <button class="btn" id="c3">Тексеру</button> <p id="r3"></p></div></section>
+
+<section id="lab4"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>4. Жалын сынағы</h2>
+<p class="mu">Металл иондары жалынды әртүрлі түске бояйды.</p>
+<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><svg viewBox="0 0 100 130" width="120"><path id="fl" d="M50 5C70 40 90 60 80 100C75 120 25 120 20 100C10 60 40 45 50 5Z" fill="#8ec5ff"/></svg>
+<div><div id="fk" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="f4r" class="mu"></p></div></div>
+<h3>Тапсырма: белгісіз сынама</h3><button class="btn" id="fm">🎲 Белгісіз сынама</button><div id="fo" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"></div><p id="fr"></p></div></section>
+
+<section id="lab5"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>5. Реакция жылдамдығы: Mg + HCl</h2>
+<p class="mu">Бөлінген сутегі көлемі уақытқа қарай. Штрих сызық – бастапқы жағдай (20 °C, 1 М).</p>
+<div>Температура: <b id="Tv"></b> °C</div><input type="range" id="T" min="20" max="80" step="5" value="20">
+<div>Концентрация: <b id="Cv"></b> М</div><input type="range" id="C" min="0.5" max="3" step="0.5" value="1">
+<svg id="rt" viewBox="0 0 400 190" width="100%" style="background:var(--bg);border-radius:10px;margin-top:8px"></svg><p id="rs" class="mu"></p>
+<h3>Тапсырма</h3><p>Температура 10 °C көтерілгенде жылдамдық шамамен қанша есе артады?</p>
+<select id="t5"><option value="">таңда</option><option>1,5 есе</option><option>2 есе</option><option>4 есе</option></select> <button class="btn" id="c5">Тексеру</button> <p id="r5"></p></div></section>
+
+<section id="ai"><div class="card"><h2>🤖 ЖИ көмекші</h2><p class="mu">Химиядан сұрақ қойыңыз. Көмекші дайын жауап емес, бағыт-кеңес береді.</p><div id="aiw" class="mu"></div>
+<p>Кіммен сөйлесеміз? <select id="per"><option value="">ChemLab көмекші</option><option value="mend">Д.И. Менделеев</option><option value="but">А.М. Бутлеров</option><option value="cur">Мария Кюри</option><option value="pau">Линус Полинг</option></select></p>
+<p><label class="btn s" style="display:inline-block;cursor:pointer">📷 Пробирка фотосын талдау<input type="file" id="phf" accept="image/*" hidden></label></p>
+<div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
+<div id="chat" style="min-height:140px;max-height:380px;overflow:auto"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="ain" placeholder="Сұрағыңызды жазыңыз..."><button class="btn" id="asend">Жіберу</button></div></div></section>
+
+<section id="lab6"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>6. Электролиз</h2>
+<p class="mu">Электролитті таңдаңыз. Катод (−) және анод (+) өнімдерін бақылаңыз.</p>
+<div id="eb" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<svg id="esv" viewBox="0 0 300 190" width="100%" style="max-width:420px;display:block;margin:10px auto"></svg>
+<p id="er6" style="min-height:3em"></p>
+<h3>Тапсырма</h3><p>NaCl сулы ерітіндісін электролиздегенде катодта не бөлінеді?</p>
+<select id="t6"><option value="">таңда</option><option>H₂</option><option>Na</option><option>Cl₂</option></select> <button class="btn" id="c6">Тексеру</button> <p id="r6"></p></div></section>
+
+<section id="lab7"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>7. Газдарды тану</h2><p class="mu">Белгісіз газ алынды. Сынақтар жасап, газды анықтаңыз.</p>
+<button class="btn" id="g0">🎲 Жаңа белгісіз газ</button>
+<div id="gt" style="display:none"><h3>Сынақтар</h3><div id="gb" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="gr7" style="min-height:3em"></p>
+<h3>Бұл қандай газ?</h3><div id="ga" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="gv"></p></div></div></section>
+
+<section id="lab8"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>8. Ерігіштік қисығы</h2><p class="mu">100 г суға тұз қосыңыз. Қанығу мен тұну температураға қалай тәуелді?</p>
+<select id="sl"><option>KNO₃</option><option>NaCl</option><option>CuSO₄</option></select>
+<div>Температура: <b id="stv"></b> °C</div><input type="range" id="stt" min="0" max="100" step="5" value="20">
+<div>Тұз массасы: <b id="smv"></b> г / 100 г су</div><input type="range" id="sm" min="0" max="250" step="5" value="30">
+<svg id="ssv" viewBox="0 0 400 200" width="100%" style="background:var(--bg);border-radius:10px;margin-top:8px"></svg><p id="sst" class="big"></p>
+<h3>Тапсырма</h3><p>KNO₃: 100 г суда 60 °C-та ең көбі қанша грамм ериді?</p><input type="number" id="s1" style="width:100px"> г
+<p>80 °C-та қаныққан KNO₃ ерітіндісін 20 °C-ға дейін суытқанда қанша грамм тұнады?</p><input type="number" id="s2" style="width:100px"> г<br><br><button class="btn" id="c8">Тексеру</button> <p id="r8"></p></div></section>
+
+<section id="lab9"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>9. Газ заңдары (PV = nRT)</h2><p class="mu">Температура мен қысымды өзгертіп, 1 моль газдың көлемін бақылаңыз.</p><div>Температура: <b id="t9v"></b> K</div><input type="range" id="t9" min="200" max="500" step="10" value="300">
+<div>Қысым: <b id="p9v"></b> кПа</div><input type="range" id="p9" min="50" max="300" step="10" value="100">
+<svg id="s9" viewBox="0 0 300 190" width="100%" style="max-width:360px;display:block;margin:8px auto"></svg><p id="v9" class="big"></p>
+<h3>Тапсырма</h3><p>1 моль идеал газдың қалыпты жағдайдағы (273 K, 101,3 кПа) көлемі қанша литр?</p><input type="number" step="any" id="a9" style="width:100px"> л <button class="btn" id="c9">Тексеру</button> <p id="r9"></p></div></section>
+<section id="lab10"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>10. Ерітінді дайындау</h2><p class="mu">NaCl массасы мен көлемін таңдаңыз, молярлық концентрация автоматты есептеледі.</p><div>NaCl массасы: <b id="m10v"></b> г</div><input type="range" id="m10" min="0" max="15" step="0.025" value="1">
+<div>Ерітінді көлемі: <b id="v10v"></b> мл</div><input type="range" id="v10" min="100" max="500" step="50" value="100">
+<svg id="s10" viewBox="0 0 200 160" width="100%" style="max-width:240px;display:block;margin:8px auto"></svg><p id="c10" class="big"></p>
+<p><b>Мақсат:</b> 250 мл 0,2 М NaCl ерітіндісін дайындаңыз (M = 58,5 г/моль).</p><button class="btn" id="k10">Тексеру</button> <p id="r10"></p></div></section>
+<section id="lab11"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>11. Күшті және әлсіз қышқыл</h2><p class="mu">Бірдей концентрацияда HCl мен CH₃COOH-тың pH-ын салыстырыңыз.</p><div>Концентрация: <b id="c11v"></b> М</div><input type="range" id="c11" min="0" max="3" step="1" value="2">
+<svg id="s11" viewBox="0 0 400 110" width="100%" style="background:var(--bg);border-radius:10px;margin-top:8px"></svg><p id="p11" class="mu"></p>
+<h3>Тапсырма</h3><p>0,1 М CH₃COOH ерітіндісінің pH-ы қанша? (Ka = 1,8·10⁻⁵)</p><input type="number" step="any" id="a11" style="width:100px"> <button class="btn" id="k11">Тексеру</button> <p id="r11"></p></div></section>
+<section id="lab12"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>12. Термохимия: еру жылуы</h2><p class="mu">Затты суда еріткенде температураның өзгеруін бақылаңыз (5 г зат, 50 г су).</p><div id="b12" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<svg id="s12" viewBox="0 0 120 190" width="100%" style="max-width:140px;display:block;margin:8px auto"></svg><p id="o12" style="min-height:3em"></p>
+<h3>Тапсырма</h3><p>Қайсысы еріген кезде ерітіндіні ең қатты салқындатады?</p>
+<select id="t12"><option value="">таңда</option><option>NaOH</option><option>NH₄NO₃</option><option>CaCl₂</option><option>KNO₃</option></select> <button class="btn" id="c12">Тексеру</button> <p id="r12"></p></div></section>
+<section id="lab13"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>13. Галогендердің орын басуы</h2><p class="mu">Галогенді галогенид ерітіндісіне қосыңыз. Реакция жүре ме?</p><h3>Галоген</h3><div id="h13" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Ерітінді</h3><div id="hs13" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<p id="o13" style="min-height:3em;margin-top:12px"></p>
+<h3>Тапсырма</h3><p>Қай галоген ең белсенді?</p><select id="t13"><option value="">таңда</option><option>Cl₂</option><option>Br₂</option><option>I₂</option></select> <button class="btn" id="c13">Тексеру</button> <p id="r13"></p></div></section>
+<section id="lab14"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>14. Қанықпаған көмірсутектерді тану</h2><p class="mu">Көмірсутекке бром суы немесе KMnO₄ қосыңыз.</p><h3>Көмірсутек</h3><div id="hc14" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Реагент</h3><div id="ht14" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+<p id="o14" style="min-height:3em;margin-top:12px"></p>
+<h3>Тапсырма</h3><p>Қайсысы бром суын түссіздендірмейді?</p><select id="t14"><option value="">таңда</option><option>Этилен</option><option>Бензол</option><option>Ацетилен</option></select> <button class="btn" id="c14">Тексеру</button> <p id="r14"></p></div></section>
+<section id="lab15"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>15. Тотығу дәрежесі тренажері</h2><p class="mu">Көрсетілген элементтің тотығу дәрежесін жазыңыз. 5 дұрыс жауап керек.</p><p id="q15" class="big"></p><input type="text" id="a15" placeholder="мысалы: +6 немесе −2" style="width:180px"> <button class="btn" id="k15">Тексеру</button> <p id="r15"></p></div></section>
+<section id="lab16"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>16. Радиоактивті ыдырау</h2><p class="mu">Жарты ыдырау периоды бойынша ядролардың қанша бөлігі қалатынын бақылаңыз.</p><select id="i16"></select>
+<div>Өткен уақыт: <b id="n16v"></b></div><input type="range" id="n16" min="0" max="8" step="0.5" value="0">
+<svg id="s16" viewBox="0 0 220 220" width="100%" style="max-width:260px;display:block;margin:8px auto"></svg><p id="p16" class="big"></p>
+<h3>Тапсырма</h3><p>3 жарты ыдырау периодынан кейін бастапқы ядролардың неше пайызы қалады?</p><input type="number" step="any" id="a16" style="width:80px"> % <button class="btn" id="k16">Тексеру</button> <p id="r16"></p></div></section>
+<section id="lab17"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>17. Органикалық молекула құрастыру</h2><p class="mu">Атомдарды қосып, таңдалған молекуланы жинаңыз.</p><select id="g17"></select><div id="p17" style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0"></div>
+<svg id="s17" viewBox="0 0 300 110" width="100%" style="background:var(--bg);border-radius:10px"></svg><p id="f17" class="big"></p>
+<button class="btn" id="k17">Тексеру</button> <button class="btn s" id="z17">Тазалау</button> <button class="btn s" id="d17" style="display:none">🧬 3D-де көру</button><p id="r17"></p></div></section>
+<section id="lab18"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>18. Галогендердің қасиеттерін зерттеу</h2><p class="mu">F₂, Cl₂, Br₂, I₂ қасиеттерін салыстырыңыз.</p><h3>Таңдау</h3><div id="i18" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Реагент / сынақ</h3><div id="t18" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="o18" style="min-height:3em;margin-top:12px"></p><h3>Тапсырма</h3><p class="mu">Белгісіз үлгіні сынақтар арқылы анықтаңыз (3 рет дұрыс табу керек).</p><button class="btn" id="m18">🎲 Белгісіз үлгі</button><div id="a18" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div><p id="v18"></p></div></section>
+<section id="lab19"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>19. Топырақтағы ауыр металдарды анықтау</h2><p class="mu">Топырақ сығындысына реагент қосып, Pb²⁺, Fe³⁺, Cu²⁺ иондарын табыңыз.</p><h3>Таңдау</h3><div id="i19" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Реагент / сынақ</h3><div id="t19" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="o19" style="min-height:3em;margin-top:12px"></p><h3>Қорытынды</h3><p>А: <select id="k19a"></select> Б: <select id="k19b"></select> В: <select id="k19c"></select></p><button class="btn" id="c19">Тексеру</button> <p id="r19"></p></div></section>
+<section id="lab20"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>20. Спирттерге сапалық реакция</h2><p class="mu">Бір атомды, көп атомды спирт және фенолды ажыратыңыз.</p><h3>Таңдау</h3><div id="i20" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Реагент / сынақ</h3><div id="t20" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="o20" style="min-height:3em;margin-top:12px"></p><h3>Тапсырма</h3><p class="mu">Белгісіз үлгіні сынақтар арқылы анықтаңыз (3 рет дұрыс табу керек).</p><button class="btn" id="m20">🎲 Белгісіз үлгі</button><div id="a20" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div><p id="v20"></p></div></section>
+<section id="lab21"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>21. Судың кермектігін анықтау</h2><p class="mu">Су үлгісінің кермектігін есептеп, содамен жұмсартыңыз.</p><div id="w21" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="c21t" class="mu"></p><p id="d21" class="big"></p>
+<div>Na₂CO₃ қосу: <b id="nv21"></b> мг/л</div><input type="range" id="n21" min="0" max="600" step="10" value="0"><div class="bar" style="margin-top:8px"><i id="hb21"></i></div>
+<h3>Тапсырма</h3><p>Ca²⁺ 80 мг/л, Mg²⁺ 24,3 мг/л. Жалпы кермектік (ммоль-экв/л)? (Ca: 20,04 г/экв, Mg: 12,15 г/экв)</p><input type="number" step="any" id="a21" style="width:100px"> <button class="btn" id="k21">Тексеру</button> <p id="r21"></p></div></section>
+<section id="lab22"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>22. Сапалық реакциялар</h2><p class="mu">Иондарға сәйкес реагентпен берілетін белгілерді бақылаңыз.</p><h3>Таңдау</h3><div id="i22" style="display:flex;gap:6px;flex-wrap:wrap"></div><h3>Реагент / сынақ</h3><div id="t22" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="o22" style="min-height:3em;margin-top:12px"></p><h3>Тапсырма</h3><p class="mu">Белгісіз үлгіні сынақтар арқылы анықтаңыз (3 рет дұрыс табу керек).</p><button class="btn" id="m22">🎲 Белгісіз үлгі</button><div id="a22" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div><p id="v22"></p></div></section>
+<section id="lab23"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>23. Қызықты тәжірибелер</h2><p class="mu">Вулкан және қызыл қырыққабат индикаторы.</p><h3>🌋 Вулкан: NaHCO₃ + CH₃COOH</h3><div>Сода: <b id="sv23"></b> г</div><input type="range" id="s23" min="0" max="10" step="0.5" value="4">
+<div>Сірке қышқылы: <b id="av23"></b> ммоль</div><input type="range" id="e23" min="0" max="120" step="5" value="60">
+<svg id="v23" viewBox="0 0 300 170" width="100%" style="max-width:340px;display:block;margin:8px auto;background:var(--bg);border-radius:10px"></svg><p id="o23" class="mu"></p>
+<h3>🥬 Қызыл қырыққабат индикаторы</h3><div id="cb23" style="display:flex;gap:6px;flex-wrap:wrap"></div><div id="cc23" style="height:36px;border-radius:10px;margin-top:8px"></div>
+<h3>Тапсырма</h3><p>4,2 г NaHCO₃ артық сірке қышқылымен әрекеттескенде қ.ж. қанша литр CO₂ бөлінеді?</p><input type="number" step="any" id="a23" style="width:100px"> л <button class="btn" id="c23">Тексеру</button> <p id="r23"></p></div></section>
+<section id="lab24"><div class="card"><button class="btn s" data-go="labs">← Зертханалар</button><h2>24. Еркін зертхана</h2><p class="mu">Екі реагентті араластырып, реакцияларды өзіңіз ашыңыз (10 реакция табыңыз).</p><div id="b24" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="o24" style="min-height:4em;font-size:1.05rem;margin-top:12px"></p><p id="c24" class="big"></p></div></section>
+<section id="probs"><div class="card"><h2>🧮 Есептер</h2><p class="mu">Әр жолы сандар кездейсоқ өзгереді.</p><div id="pcat" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn on" data-c="0">Химиялық есептер</button><button class="btn s" data-c="1">Эксперименттік есептер</button></div></div>
+<div class="card"><p id="pq" style="font-weight:700"></p><input type="number" step="any" id="pa" style="width:140px"> <button class="btn" id="pk">Тексеру</button> <button class="btn s" id="phint">💡 Шешу жолы</button> <button class="btn s" id="pn">Жаңа есеп →</button><p id="pres"></p><p id="psol" class="mu"></p><p id="ptot" class="mu"></p></div></section>
+
+<section id="rxn"><div class="card"><h2>⚗️ Химиялық реакциялар</h2><h3>⚖️ Теңдеуді теңестіріңіз</h3><p class="mu">Әр формуланың алдына коэффициент жазыңыз (бір болса 1).</p><div id="bq" style="font-size:1.1rem;line-height:2.4"></div><button class="btn" id="bk">Тексеру</button> <button class="btn s" id="bn">Келесі теңдеу →</button><p id="br"></p></div>
+<div class="card"><h3>🔎 Реакция түрін анықтаңыз</h3><p id="tq" style="font-size:1.1rem;font-weight:700"></p><div id="tb" style="display:flex;gap:6px;flex-wrap:wrap"></div><p id="tr"></p><p class="mu" id="rtot"></p></div></section>
+
+<section id="games"><div class="card"><h2>🎮 Химиялық ойындар</h2><div id="gtab" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn on" data-g="0">🃏 Жұп тап</button><button class="btn s" data-g="1">⏱ Блиц</button><button class="btn s" data-g="2">🔤 Сөз жұмбағы</button></div></div><div class="card" id="gbox"></div></section>
+
+<section id="react"><div class="card"><h2>⚛️ Реакция 3D: 2H₂ + O₂ → 2H₂O</h2>
+<p class="mu">Молекулалар жақындайды, байланыстар үзіліп, жаңалары пайда болады.</p>
+<div id="rvw" style="height:340px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);overflow:hidden"></div>
+<input type="range" id="rs2" min="0" max="100" value="0" style="margin-top:10px"><button class="btn" id="rp">▶ Бастау</button>
+<p id="re" class="big"></p><p id="rn" class="mu"></p></div></section>
+
+<section id="quest"><div class="card"><h2>🔐 Квест: лабораториядан қашу</h2><p class="mu">3 жұмбақ – 3 цифр. Кодты тауып, есікті ашыңыз! Уақыт: <b id="qt">05:00</b></p><button class="btn" id="qstart">Бастау</button>
+<div id="qbox" style="display:none"><p>1) Күшті қышқыл мен сілті бейтараптанғанда эквивалентті нүктедегі pH: <input type="number" id="qa1" style="width:70px"></p>
+<p>2) Метан молекуласындағы барлық атомдар саны: <input type="number" id="qa2" style="width:70px"></p>
+<p>3) SF₆ молекуласындағы фтор атомдарының саны: <input type="number" id="qa3" style="width:70px"></p>
+<button class="btn" id="qchk">🔓 Кодты енгізу</button></div><p id="qres" class="big"></p></div></section>
+
+<section id="res"><div class="card"><h2>🏆 Менің нәтижем</h2><div id="rv2"></div><p id="dbs" class="mu"></p><button class="btn" id="cb">🎓 Сертификат</button> <button class="btn s" id="cx">📋 Нәтиже коды</button> <textarea id="cxo" rows="3" readonly style="display:none;margin-top:8px"></textarea><canvas id="cert" width="1000" height="700" style="display:none;width:100%;margin-top:10px;border-radius:12px"></canvas></div>
+<div class="card"><h3>📈 Білім өсімі</h3><div id="gr"></div><p class="mu">Диагностика (6 сұрақ): алдымен кіріс, оқудан кейін қорытынды.</p><button class="btn s" id="dpre">Кіріс диагностика</button> <button class="btn s" id="dpost">Қорытынды диагностика</button><div id="dgq"></div></div>
+<div class="card"><h3>🕸 Жобалық-зерттеу құзыреттілігі</h3><div id="rd"></div><p class="mu">«Жоба» бөлімінде ЖИ рубрика бойынша бағалайды.</p></div></section>
+
+<section id="teacher"><div class="card"><h2>👩‍🏫 Мұғалім панелі <span class="mu">(тікелей эфир)</span></h2>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center"><div id="tqr" style="background:#fff;padding:10px;border-radius:12px"></div><div><p class="mu">Оқушылар QR-ды сканерлейді, есімін жазады, нәтиже осында лезде көрінеді.</p><button class="btn s" id="fs">⛶ Толық экран</button></div></div></div>
+<div class="card rcard"><h3>🔑 Оқушы кодтары</h3><p class="mu">Тізімді жазыңыз (әр жолға бір оқушы). Әрқайсысына жеке код беріледі, оқушы сол кодпен кіреді.</p><textarea id="rost" rows="5" placeholder="Әр жолға бір есім"></textarea><br><br><button class="btn" id="rgen">Кодтар жасау</button> <button class="btn s" id="rprint">🖨 Басып шығару</button> <button class="btn s" id="rcsv">⬇ CSV</button><p id="rmsg" class="mu"></p><div id="rlist"></div></div>
+<div class="card"><h3>📋 Офлайн нәтиже коды</h3><p class="mu">Аккаунтсыз жұмыс істеген оқушы «Нәтиже коды» батырмасынан алған кодты жібереді, оны осында қосыңыз.</p><textarea id="imt" rows="2"></textarea><br><br><button class="btn s" id="imb">Рейтингке қосу</button></div>
+<div class="card"><h3>Сынып көрсеткіштері</h3><div id="tst"></div></div>
+<div class="card"><h3>🏅 Рейтинг</h3><div id="tl"></div></div>
+<div class="card"><h3>Құзыреттілік радары (орташа)</h3><div id="trd"></div></div></section>
+
+<section id="mol">
+ <div class="card"><h2>3D молекулалар</h2>
+ <p class="mu">Тінтуірмен немесе саусақпен айналдырыңыз.</p>
+ <div id="mb" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+ <div id="cv" style="height:360px;border-radius:12px;background:var(--bg);border:1px solid var(--bd);overflow:hidden"></div>
+ <div style="margin:10px 0;display:flex;flex-wrap:wrap;gap:6px"><button class="btn s" id="tg">Көлемді модель</button> <button class="btn s" id="ar">⏸ Айналуды тоқтату</button> <button class="btn" id="my">🎲 Жұмбақ режимі</button> <button class="btn s" id="ax">🤖 ЖИ түсіндірсін</button></div>
+ <div id="mi"></div></div>
+</section>
+
+<section id="tasks"><div class="card"><h2>📚 Тапсырмалар</h2><p class="mu">Тақырыпты таңдаңыз. Әр тақырыпта 4 түрлі тапсырма бар: тест, сәйкестендіру, толтыру және ашық сұрақ.</p><div id="tpb" style="display:flex;gap:6px;flex-wrap:wrap"></div></div><div id="tk"></div>
+<div hidden><div id="quiz"></div><button id="sub"></button><span id="score"></span><div id="calc"></div><button id="csub"></button><span id="cscore"></span><div id="mtch"></div><button id="mchk"></button><span id="mscore"></span></div></section>
+
+<section id="proj">
+ <div class="card"><h2>Зерттеу жобасының күнделігі</h2>
+ <div class="bar"><i id="pb"></i></div><p class="mu" id="pt"></p>
+ <div id="pf"></div>
+ <button class="btn" id="cp">Есепті көшіру</button> <button class="btn s" id="cl">Тазалау</button> <span id="cpm" class="mu"></span>
+ <p><button class="btn" id="aib">🤖 ЖИ-ден жобаға пікір алу</button> <button class="btn s" id="rub">📊 Рубрика бойынша бағалау</button></p><div id="air" class="msg a" style="display:none;max-width:100%"></div><div id="rad"></div></div>
+</section>
+
+<section id="qrp">
+ <div class="card"><h2>QR арқылы кіру</h2>
+ <p class="mu">Беттің сілтемесін төменге қойыңыз (әдепкі – ағымдағы бет). Оқушылар QR-ды сканерлеп платформаға кіреді.</p>
+ <input type="text" id="url"><br><br><button class="btn" id="mk">QR жасау</button>
+ <div id="qr"></div><p class="mu" style="text-align:center">Экраннан көрсетіңіз немесе суретін сақтап, басып шығарыңыз.</p></div>
+ <div class="card"><h2>Тақырыптық QR-карталар</h2><p class="mu">Әр карта тікелей сәйкес бөлімге апарады: лабораторияға, 3D модельге, квестке.</p><div id="qcards" class="grid"></div><br><button class="btn" id="pr">🖨 Басып шығару</button></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const H0=location.hash.slice(1);
+const dS=()=>({lab1:0,lab2:0,lab3:0,lab4:0,lab5:0,lab6:0,lab7:0,lab8:0,lab9:0,lab10:0,lab11:0,lab12:0,lab13:0,lab14:0,lab15:0,lab16:0,lab17:0,lab18:0,lab19:0,lab20:0,lab21:0,lab22:0,lab23:0,lab24:0,tk:{},pc:0,pe:0,rb:0,rt:0,g1:0,g2:0,g3:0,mol:0,test:0,calc:0,proj:0,pre:-1,post:-1,quest:0,react:0,match:0,rub:[0,0,0,0,0]});
+var S=dS();
+var NAME="",SID="";try{const c=JSON.parse(localStorage.getItem("chemCur")||"null");if(c){NAME=c.name||"";SID=c.sid||""}const o=JSON.parse(localStorage.getItem("chemS_"+(SID||"g"))||"null");if(o)Object.assign(S,o)}catch(e){}
+const CR=["Мәселе","Гипотеза","Тәжірибе","Талдау","Қорытынды"];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LV=[[0,"Жаңадан бастаушы"],[150,"Лаборант"],[350,"Зерттеуші"],[600,"Химик"],[900,"Ғалым"],[1300,"Нобельші"],[1900,"Академик"],[2600,"Профессор"],[3400,"Лауреат"],[4200,"Аңыз"]];
+function xpOf(s){const g=k=>+s[k]||0;return g("lab1")*100+(s.lab2>=5?100:0)+g("lab3")*100+g("lab4")*100+g("lab5")*100+Array.from({length:19},(_,i)=>i+6).reduce((u,i)=>u+g("lab"+i)*100,0)+taskXp(s)+g("pc")*10+g("pe")*10+g("rb")*10+g("rt")*5+g("g1")*50+Math.min(100,g("g2")*5)+g("g3")*10+g("mol")*30+g("proj")*25+(s.pre>=0?30:0)+(s.post>=0?50:0)+g("quest")*150+g("react")*50}
+function lvOf(x){let i=0;LV.forEach((l,k)=>{if(x>=l[0])i=k});return i}
+function labsOf(s){let n=(s.lab1?1:0)+(s.lab2>=5?1:0);for(let i=3;i<=24;i++)n+=s["lab"+i]?1:0;return n}
+function taskXp(s){return Math.round(Object.values(s.tk||{}).reduce((u,v)=>u+(+v||0),0)*.4)}
+function avgTk(){const v=Object.values(S.tk||{});return v.length?Math.round(v.reduce((u,x)=>u+x,0)/v.length):0}
+function radar(v){const cx=120,cy=108,R=78,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};let g="",ax="",lb="";
+ for(let k=1;k<=4;k++)g+='<polygon points="'+[0,1,2,3,4].map(i=>pt(i,R*k/4).join(",")).join(" ")+'" fill="none" stroke="currentColor" opacity=".2"/>';
+ for(let i=0;i<5;i++){const e=pt(i,R),l=pt(i,R+16);ax+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="currentColor" opacity=".2"/>';lb+='<text x="'+l[0]+'" y="'+(l[1]+3)+'" font-size="10" text-anchor="middle" fill="currentColor">'+CR[i]+'</text>'}
+ return '<svg viewBox="0 0 240 216" width="100%" style="max-width:300px;display:block;margin:auto">'+g+ax+'<polygon points="'+v.map((x,i)=>pt(i,R*Math.max(0,x)/4).join(",")).join(" ")+'" fill="rgba(15,157,120,.35)" stroke="#0f9d78" stroke-width="2.5"/>'+lb+'</svg>'}
+function growth(a,b,l1,l2){const bar=(v,x,c)=>v>=0?'<rect x="'+x+'" y="'+(130-v*1.1)+'" width="60" height="'+(v*1.1)+'" rx="8" fill="'+c+'"/><text x="'+(x+30)+'" y="'+(124-v*1.1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">'+v+'%</text>':'<text x="'+(x+30)+'" y="120" text-anchor="middle" font-size="12" fill="currentColor" opacity=".5">—</text>';
+ return '<svg viewBox="0 0 280 156" width="100%" style="max-width:320px;display:block;margin:auto"><line x1="20" y1="130" x2="260" y2="130" stroke="currentColor" opacity=".3"/>'+bar(a,50,"#8a9a96")+bar(b,170,"#0f9d78")+'<text x="80" y="148" text-anchor="middle" font-size="11" fill="currentColor">'+l1+'</text><text x="200" y="148" text-anchor="middle" font-size="11" fill="currentColor">'+l2+'</text></svg>'}
+const $=id=>document.getElementById(id);
+const tabs=[["home","Басты бет"],["labs","Зертханалар"],["mol","3D модельдер"],["tasks","Тапсырмалар"],["proj","Жоба"],["probs","Есептер"],["rxn","Реакциялар"],["games","Ойындар"],["react","Реакция 3D"],["quest","Квест"],["ai","🤖 ЖИ"],["res","🏆 Нәтиже"],["teacher","👩‍🏫 Панель"],["qrp","QR"]];
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+ [...$("nav").children].forEach(b=>b.classList.toggle("on",b.dataset.t===(/^lab\d*$/.test(id)?"labs":id)));scrollTo(0,0);if(id==="mol")initMol();if(id==="home")stats();if(id==="labs")hub();if(id==="react")initReact();if(id==="res")resView();if(id==="teacher")tview();try{if(location.hash.slice(1)!==id)location.hash=id}catch(e){}}
+tabs.forEach(([id,t])=>{const b=document.createElement("button");b.textContent=t;b.dataset.t=id;b.onclick=()=>go(id);$("nav").appendChild(b)});
+$("nav").querySelector("[data-t=teacher]").style.display="none";
+const ub=document.createElement("button");ub.id="ubtn";ub.style.cssText="margin-left:auto;background:var(--ac);color:#fff;border-color:var(--ac)";$("nav").appendChild(ub);
+function updU(){ub.textContent=(NAME||SID)?"👤 "+NAME+" · Шығу":"🔑 Кіру"}
+ub.onclick=()=>{if(NAME||SID)logout();else $("gate").style.display="block"};updU();
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));go("home");
+
+function stats(){const n=labsOf(S);
+ const r=[["Зертханалық жұмыстар",n+" / 24"],["pH болжамдары (дұрыс)",S.lab2],["3D жұмбақ (дұрыс)",S.mol],["Тапсырмалар (орындалған)",Object.keys(S.tk||{}).length+" / 68"],["Тапсырма орташасы",avgTk()+"%"],["Есептер (шешілген)",(S.pc||0)+(S.pe||0)],["Жоба",S.proj+" / 4 кезең"],["XP · деңгей",xpOf(S)+" · "+LV[lvOf(xpOf(S))][1]]];
+ $("stat").innerHTML=r.map(x=>"<div style='display:flex;justify-content:space-between;padding:3px 0'><span>"+x[0]+"</span><b>"+x[1]+"</b></div>").join("")}
+function hub(){$("hub").innerHTML=[["lab","🧪","Титрлеу","Қышқыл мен сілті",S.lab1],["lab2","🌈","pH және индикатор","Болжам жасау",S.lab2>=5],["lab3","⚙️","Металдар белсенділігі","Орын басу реакциялары",S.lab3],["lab4","🔥","Жалын сынағы","Иондарды түсі бойынша тану",S.lab4],["lab5","⏱️","Реакция жылдамдығы","Температура мен концентрация",S.lab5],["lab6","⚡","Электролиз","Катод пен анод өнімдері",S.lab6],["lab7","💨","Газдарды тану","Белгісіз газ детективі",S.lab7],["lab8","🧂","Ерігіштік қисығы","Қанығу және тұну",S.lab8],["lab9","🎈","Газ заңдары","PV = nRT",S.lab9],["lab10","⚖️","Ерітінді дайындау","Концентрация есебі",S.lab10],["lab11","🍋","Күшті және әлсіз қышқыл","pH салыстыру",S.lab11],["lab12","🌡️","Термохимия","Еру жылуы",S.lab12],["lab13","🧴","Галогендер","Орын басу реакциясы",S.lab13],["lab14","🛢️","Көмірсутектерді тану","Бром суы, KMnO₄",S.lab14],["lab15","🔢","Тотығу дәрежесі","Жылдам тренажер",S.lab15],["lab16","☢️","Радиоактивті ыдырау","Жарты период",S.lab16],["lab17","🧬","Органикалық молекула құрастыру","Атомнан молекула",S.lab17],["lab18","🧴","Галогендер қасиеті","F₂, Cl₂, Br₂, I₂",S.lab18],["lab19","🌱","Топырақтағы ауыр металдар","Pb, Fe, Cu анықтау",S.lab19],["lab20","🍷","Спирттерге сапалық реакция","Na, Cu(OH)₂, FeCl₃",S.lab20],["lab21","💧","Судың кермектігі","Ca²⁺, Mg²⁺, жұмсарту",S.lab21],["lab22","🔍","Сапалық реакциялар","Иондарды тану",S.lab22],["lab23","🎉","Қызықты тәжірибелер","Вулкан, индикатор",S.lab23],["lab24","🔬","Еркін зертхана","Өзің араластыр",S.lab24]].map(x=>'<button class="tile" data-go="'+x[0]+'">'+x[1]+'<b>'+x[2]+(x[4]?' ✅':'')+'</b><span>'+x[3]+'</span></button>').join("")}
+$("hub").onclick=e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)};
+stats();
+// Lab
+function pH(v){const t=25+v,n=2.5-0.1*v;if(Math.abs(n)<1e-9)return 7;
+ return n>0?-Math.log10(n/t):14+Math.log10(-n/t)}
+function col(p){return p<8.2?"#cfe9ff":p<9.5?"#f7b6d8":"#e6359a"}
+function upd(){const v=+$("vol").value,p=pH(v);$("vv").textContent=v.toFixed(1);$("ph").textContent=p.toFixed(2);
+ $("liq").setAttribute("fill",col(p));
+ $("note").textContent=p<7?"Орта қышқылдық, индикатор түссіз":Math.abs(p-7)<.01?"Эквивалентті нүкте!":"Орта сілтілік, индикатор қызғылт";
+ draw(v)}
+function draw(v){let d="";for(let x=0;x<=50;x+=.5){d+=(x?"L":"M")+(20+x*7.4)+" "+(185-pH(x)*12.5)}
+ $("curve").innerHTML='<path d="'+d+'" fill="none" stroke="#0f9d78" stroke-width="3"/><line x1="20" y1="185" x2="390" y2="185" stroke="currentColor" opacity=".4"/><line x1="20" y1="10" x2="20" y2="185" stroke="currentColor" opacity=".4"/><circle cx="'+(20+v*7.4)+'" cy="'+(185-pH(v)*12.5)+'" r="6" fill="#6a4cff"/><text x="200" y="198" font-size="10" text-anchor="middle" fill="currentColor">V(NaOH), мл</text><text x="4" y="14" font-size="10" fill="currentColor">pH</text>'}
+$("vol").oninput=upd;
+const st=d=>{$("vol").value=Math.min(50,Math.max(0,+$("vol").value+d));upd()};
+$("m1").onclick=()=>st(-1);$("p1").onclick=()=>st(1);$("p01").onclick=()=>st(.1);
+$("chk").onclick=()=>{const a=+$("eq").value,r=$("eqr");
+ if(Math.abs(a-25)<=.3){S.lab1=1;r.className="ok";r.textContent="✅ Дұрыс! n(HCl)=n(NaOH): 0,025 л·0,1 М = 0,1 М·V, V = 25 мл"}
+ else{r.className="er";r.textContent="❌ Қайта көріңіз. Кеңес: эквивалентті нүктеде заттың мөлшерлері тең, pH = 7."}};
+upd();
+
+
+// Lab 2
+const SUB=[["Лимон шырыны",2.2],["Сірке",2.9],["Кола",2.5],["Су",7],["Тамақ содасы",8.3],["Сабын ерітіндісі",10],["Кір жуғыш ұнтақ",11],["0,1 М HCl",1],["0,1 М NaOH",13]];
+const uc=p=>p<3?"#e53935":p<5?"#fb8c00":p<6?"#fdd835":p<8?"#43a047":p<10?"#1e88e5":"#6a1b9a";
+const kind=p=>p<6.5?"қышқыл":p<7.5?"бейтарап":"сілтілік";
+let done={};
+$("subs").innerHTML=SUB.map((x,i)=>'<button class="btn s" data-i="'+i+'">'+x[0]+'</button>').join("");
+$("subs").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const [n,p]=SUB[i],g=document.querySelector("input[name=pr]:checked").value,ok=g===kind(p);
+ const t=document.createElement("div");t.style.cssText="text-align:center;font-size:.7rem;width:62px";
+ t.innerHTML='<div style="height:60px;width:30px;margin:0 auto;border:2px solid currentColor;border-top:0;border-radius:0 0 15px 15px;background:'+uc(p)+'"></div>'+n;$("tubes").appendChild(t);
+ $("l2r").innerHTML=n+": pH "+p+" – "+kind(p)+(ok?' <span class="ok">✅ болжам дұрыс</span>':' <span class="er">❌ болжам қате</span>');
+ if(ok&&!done[i]){S.lab2++}done[i]=done[i]||ok;$("l2s").textContent="Дұрыс болжам: "+S.lab2+". Түс: қызыл – күшті қышқыл, жасыл – бейтарап, күлгін – күшті сілті."};
+
+// Calc
+const CQ=[["H₂SO₄ молярлық массасы (г/моль)?",98,"2·1 + 32 + 4·16"],["0,5 л 0,2 М NaCl ерітіндісі үшін NaCl массасы (г)? M = 58,5","5.85","m = C·V·M"],["0,01 М HCl ерітіндісінің pH-ы?",2,"pH = −lg[H⁺]"],["11,2 л газдың (қ.ж.) зат мөлшері (моль)?",.5,"n = V / 22,4"],["20 г тұз 180 г суда ерітілген. Массалық үлесі (%)?",10,"ω = 20 / 200 · 100%"],
+["4 г NaOH-тың зат мөлшері (моль)? M = 40",.1,"n = m / M"],["0,1 М NaOH ерітіндісінің pH-ы?",13,"pOH = 1, pH = 14 − pOH"],["2 л 0,5 М ерітіндідегі зат мөлшері (моль)?",1,"n = C · V"],["CaCO₃ молярлық массасы (г/моль)?",100,"40 + 12 + 3·16"],["5 моль H₂O массасы (г)? M = 18",90,"m = n · M"]];
+$("calc").innerHTML=CQ.map((q,i)=>'<div class="q"><b>'+(i+1)+'. '+q[0]+'</b><input type="number" step="any" id="cq'+i+'"><div id="cr'+i+'"></div></div>').join("");
+$("csub").onclick=()=>{let n=0;CQ.forEach((q,i)=>{const a=parseFloat($("cq"+i).value.replace(",",".")),v=+q[1],r=$("cr"+i);
+ if(Math.abs(a-v)<=Math.max(.02*Math.abs(v),.01)){n++;r.className="ok";r.textContent="✅ Дұрыс"}else{r.className="er";r.textContent="❌ Кеңес: "+q[2]}});S.calc=n;$("cscore").textContent=n+" / "+CQ.length};
+function chk(sel,ans,res,key,msg){const r=$(res);if($(sel).value===ans){S[key]=1;r.className="ok";r.textContent="✅ Дұрыс! "+msg}else{r.className="er";r.textContent="❌ Қайта көріңіз"}}
+
+// Lab 3
+const MT=[["Mg",5],["Zn",4],["Fe",3],["Cu",2],["Ag",1]],SL=[["MgSO₄","Mg"],["ZnSO₄","Zn"],["FeSO₄","Fe"],["CuSO₄","Cu"],["AgNO₃","Ag"]],RK=Object.fromEntries(MT);
+let m3=null,s3=null,L3=[];
+function b3(){$("mt").innerHTML=MT.map(x=>'<button class="btn s'+(m3===x[0]?' on':'')+'" data-m="'+x[0]+'">'+x[0]+'</button>').join("");
+ $("ms").innerHTML=SL.map((x,i)=>'<button class="btn s'+(s3===i?' on':'')+'" data-s="'+i+'">'+x[0]+'</button>').join("")}
+b3();$("t3").innerHTML='<option value="">таңда</option>'+MT.map(x=>"<option>"+x[0]+"</option>").join("");
+function run3(){if(m3===null||s3===null)return;const c=SL[s3],go=RK[m3]>RK[c[1]],an=c[0].replace(/^[A-Z][a-z]?/,"");let t;
+ if(go){t=c[1]==="Ag"?m3+" + 2AgNO₃ → "+m3+"(NO₃)₂ + 2Ag":m3+" + "+c[0]+" → "+m3+"SO₄ + "+c[1];$("m3r").innerHTML='<span class="ok">✅ Реакция жүреді:</span> '+t+' (металл '+c[1]+' бөлінеді)'}
+ else{t="реакция жүрмейді";$("m3r").innerHTML='<span class="er">❌ '+m3+' + '+c[0]+': реакция жүрмейді</span> ('+m3+' '+c[1]+'-ден белсенділігі төмен)'}
+ L3.unshift(m3+" + "+c[0]+": "+(go?"иә":"жоқ"));$("m3l").textContent="Тәжірибелер: "+L3.slice(0,6).join(" · ")}
+$("mt").onclick=e=>{if(e.target.dataset.m){m3=e.target.dataset.m;b3();run3()}};$("ms").onclick=e=>{if(e.target.dataset.s){s3=+e.target.dataset.s;b3();run3()}};
+$("c3").onclick=()=>chk("t3","Mg","r3","lab3","Mg барлық тізімдегі металдарды ығыстырады.");
+
+// Lab 4
+const FL=[["Li⁺","литий","#ff2a4a","қызыл"],["Na⁺","натрий","#ffd21f","сары"],["K⁺","калий","#b983ff","күлгін"],["Ca²⁺","кальций","#ff7a2b","қызыл-сарғыш"],["Cu²⁺","мыс","#3ddc84","жасыл"],["Ba²⁺","барий","#b6e03a","сарғыш-жасыл"]];
+let fq=null,fc=0;
+$("fk").innerHTML=FL.map((x,i)=>'<button class="btn s" data-f="'+i+'"><span style="color:'+x[2]+'">●</span> '+x[0]+'</button>').join("");
+$("fk").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const x=FL[b.dataset.f];fq=null;$("fo").innerHTML="";$("fl").setAttribute("fill",x[2]);$("f4r").textContent=x[0]+" ("+x[1]+"): жалын түсі – "+x[3]};
+$("fm").onclick=()=>{fq=Math.random()*FL.length|0;$("fl").setAttribute("fill",FL[fq][2]);$("f4r").textContent="Белгісіз ион. Түске қарап анықтаңыз.";$("fr").textContent="";
+ $("fo").innerHTML=FL.map((x,i)=>'<button class="btn s" data-o="'+i+'">'+x[0]+'</button>').join("")};
+$("fo").onclick=e=>{const o=e.target.dataset.o;if(o===undefined||fq===null)return;const r=$("fr");
+ if(+o===fq){fc++;r.className="ok";r.textContent="✅ Дұрыс! Дұрыс жауап саны: "+fc+" / 3";if(fc>=3)S.lab4=1}else{r.className="er";r.textContent="❌ Қате. Бұл – "+FL[fq][0]+" ("+FL[fq][3]+")."}fq=null;$("fo").innerHTML=""};
+
+// Lab 5
+function rate(){const T=+$("T").value,C=+$("C").value,k=C*Math.pow(2,(T-20)/10)*.03,f=(kk,t)=>40*(1-Math.exp(-kk*t));
+ $("Tv").textContent=T;$("Cv").textContent=C;let a="",b="";
+ for(let t=0;t<=120;t+=3){const x=30+t*3,c=(t?"L":"M")+x+" ";a+=c+(170-f(k,t)*3.6);b+=c+(170-f(.03,t)*3.6)}
+ $("rt").innerHTML='<path d="'+b+'" fill="none" stroke="currentColor" opacity=".5" stroke-dasharray="5 4"/><path d="'+a+'" fill="none" stroke="#0f9d78" stroke-width="3"/><line x1="30" y1="170" x2="390" y2="170" stroke="currentColor" opacity=".4"/><line x1="30" y1="10" x2="30" y2="170" stroke="currentColor" opacity=".4"/><text x="210" y="186" font-size="10" text-anchor="middle" fill="currentColor">t, с</text><text x="4" y="14" font-size="10" fill="currentColor">V(H₂), мл</text>';
+ $("rs").textContent="Бастапқы жылдамдық ≈ "+(40*k).toFixed(2)+" мл/с · жарты уақыт ≈ "+(Math.LN2/k).toFixed(1)+" с"}
+$("T").oninput=$("C").oninput=rate;rate();
+$("c5").onclick=()=>chk("t5","2 есе","r5","lab5","Вант-Гофф ережесі: +10 °C → жылдамдық 2–4 есе (мұнда модель бойынша 2 есе).");
+
+// Lab 6
+const EL=[["CuCl₂","Cu","Cl₂","#7fd1c4","Катод: Cu²⁺ + 2e⁻ → Cu · Анод: 2Cl⁻ − 2e⁻ → Cl₂"],["NaCl (ерітінді)","H₂","Cl₂","#e8f4ff","Катод: 2H₂O + 2e⁻ → H₂ + 2OH⁻ · Анод: 2Cl⁻ − 2e⁻ → Cl₂"],["Na₂SO₄ (ерітінді)","H₂","O₂","#e8f4ff","Катод: 2H₂O + 2e⁻ → H₂ + 2OH⁻ · Анод: 2H₂O − 4e⁻ → O₂ + 4H⁺"],["CuSO₄","Cu","O₂","#4aa8ff","Катод: Cu²⁺ + 2e⁻ → Cu · Анод: 2H₂O − 4e⁻ → O₂ + 4H⁺"]];
+$("eb").innerHTML=EL.map((x,i)=>'<button class="btn s" data-e="'+i+'">'+x[0]+'</button>').join("");
+function bub(x,y,c){let r="";for(let k=0;k<4;k++)r+='<circle cx="'+(x+(k%2?6:-6))+'" cy="'+y+'" r="3.5" fill="'+c+'"><animate attributeName="cy" from="'+(y-k*8)+'" to="'+(y-60-k*8)+'" dur="'+(1.6+k*.3)+'s" repeatCount="indefinite"/></circle>';return r}
+$("eb").onclick=e=>{const i=e.target.dataset.e;if(i===undefined)return;const x=EL[i];
+ const cat=x[1]==="Cu"?'<rect x="93" y="70" width="14" height="75" fill="#c8693a"/>':bub(100,140,"#fff"),an=x[2]==="Cl₂"?bub(200,140,"#c8e36a"):bub(200,140,"#dff");
+ $("esv").innerHTML='<rect x="50" y="75" width="200" height="100" rx="6" fill="'+x[3]+'" opacity=".75"/><path d="M50 55v120h200V55" fill="none" stroke="currentColor" stroke-width="3"/><rect x="96" y="30" width="8" height="115" fill="#888"/><rect x="196" y="30" width="8" height="115" fill="#555"/>'+cat+an+'<text x="100" y="22" text-anchor="middle" font-size="11" fill="currentColor">катод −</text><text x="200" y="22" text-anchor="middle" font-size="11" fill="currentColor">анод +</text>';
+ $("er6").innerHTML="<b>"+x[0]+"</b>: катодта <b>"+x[1]+"</b>, анодта <b>"+x[2]+"</b><br><span class='mu'>"+x[4]+"</span>"};
+$("c6").onclick=()=>chk("t6","H₂","r6","lab6","Катодта сутегі: Na⁺ суда тотықсызданбайды, су тотықсызданады.");
+
+// Lab 7
+const GS=[["co2","CO₂","CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑"],["o2","O₂","2H₂O₂ → 2H₂O + O₂↑ (MnO₂)"],["h2","H₂","Zn + 2HCl → ZnCl₂ + H₂↑"],["nh3","NH₃","2NH₄Cl + Ca(OH)₂ → CaCl₂ + 2H₂O + 2NH₃↑"]];
+const GT=[["Әк суы",{co2:"әк суы лайланды"},"өзгеріс жоқ"],["Түтеген шырпы",{o2:"қайта жарқырап жанды"},"шырпы сөнді"],["Жанып тұрған шырпы",{h2:"«қытырлап» жанды"},"шырпы сөнді"],["Дымқыл қызыл лакмус",{nh3:"көкке боялды"},"өзгеріс жоқ"]];
+let gq=null,gc=0;
+$("gb").innerHTML=GT.map((t,i)=>'<button class="btn s" data-t="'+i+'">'+t[0]+'</button>').join("");
+$("ga").innerHTML=GS.map(x=>'<button class="btn s" data-a="'+x[0]+'">'+x[1]+'</button>').join("");
+$("g0").onclick=()=>{gq=GS[Math.random()*GS.length|0];$("gt").style.display="block";$("gr7").textContent="Белгісіз газ алынды. Сынақ таңдаңыз.";$("gv").textContent=""};
+$("gb").onclick=e=>{const i=e.target.dataset.t;if(i===undefined||!gq)return;const t=GT[i];$("gr7").textContent=t[0]+": "+(t[1][gq[0]]||t[2])};
+$("ga").onclick=e=>{const a=e.target.dataset.a;if(!a||!gq)return;const v=$("gv");
+ if(a===gq[0]){gc++;v.className="ok";v.textContent="✅ Дұрыс! "+gq[1]+": "+gq[2]+" · Дұрыс жауап: "+gc+" / 2";if(gc>=2)S.lab7=1}else{v.className="er";v.textContent="❌ Қате. Көбірек сынақ жасап көріңіз."}};
+
+// Lab 8
+const SOL={"KNO₃":[13,32,64,110,169,246],"NaCl":[35.7,35.9,36.4,37.1,38,39.2],"CuSO₄":[14.3,20.7,28.5,40,55,75]};
+function sv(n,T){const a=SOL[n],i=Math.min(4,T/20|0),f=(T-i*20)/20;return a[i]+(a[i+1]-a[i])*f}
+function sdraw(){const n=$("sl").value,T=+$("stt").value,m=+$("sm").value,s=sv(n,T),ok=m<=s;$("stv").textContent=T;$("smv").textContent=m;
+ let d="";for(let t=0;t<=100;t+=5)d+=(t?"L":"M")+(30+t*3.4)+" "+(185-sv(n,t)*.7);
+ $("ssv").innerHTML='<line x1="30" y1="185" x2="380" y2="185" stroke="currentColor" opacity=".4"/><line x1="30" y1="8" x2="30" y2="185" stroke="currentColor" opacity=".4"/><path d="'+d+'" fill="none" stroke="#0f9d78" stroke-width="3"/><circle cx="'+(30+T*3.4)+'" cy="'+(185-m*.7)+'" r="6" fill="'+(ok?"#6a4cff":"#d93b3b")+'"/><text x="205" y="198" font-size="10" text-anchor="middle" fill="currentColor">t, °C</text><text x="4" y="14" font-size="10" fill="currentColor">г / 100 г су</text>';
+ $("sst").textContent=ok?(m>s-1?"Қаныққан ерітінді":"Қанықпаған: барлығы ериді"):"Артық тұз тұнады: "+(m-s).toFixed(1)+" г"}
+$("sl").onchange=$("stt").oninput=$("sm").oninput=sdraw;sdraw();
+$("c8").onclick=()=>{const a=+$("s1").value,b=+$("s2").value,r=$("r8");if(Math.abs(a-110)<=3&&Math.abs(b-137)<=3){S.lab8=1;r.className="ok";r.textContent="✅ Дұрыс! 110 г және 169 − 32 = 137 г"}else{r.className="er";r.textContent="❌ Қисықтан мәндерді қарап көріңіз (60 °C, сосын 80 және 20 °C)."}};
+
+// Matching
+const MX=[["Жалын түсі",[["Na⁺","Сары"],["K⁺","Күлгін"],["Cu²⁺","Жасыл"],["Li⁺","Қызыл"],["Ca²⁺","Қызыл-сарғыш"]]],["Молекула геометриясы",[["H₂O","Бұрыштық"],["CO₂","Сызықты"],["CH₄","Тетраэдр"],["BF₃","Үшбұрышты жазық"],["SF₆","Октаэдр"]]]];
+$("mtch").innerHTML=MX.map((g,gi)=>'<h3>'+g[0]+'</h3>'+g[1].map((p,i)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><b style="min-width:60px">'+p[0]+'</b><select data-g="'+gi+'" data-i="'+i+'"><option value="">таңда</option>'+g[1].map(x=>x[1]).sort().map(o=>'<option>'+o+'</option>').join("")+'</select><span></span></div>').join("")).join("");
+$("mchk").onclick=()=>{let n=0;document.querySelectorAll("#mtch select").forEach(sl=>{const ok=sl.value===MX[sl.dataset.g][1][sl.dataset.i][1];if(ok)n++;sl.nextSibling.textContent=ok?"✅":"❌"});S.match=n;$("mscore").textContent=n+" / 10"};
+
+// Labs 9-16
+function num(i,a,t,r,k,m){const v=+$("a"+i).value,e=$(r);if(Math.abs(v-a)<=t){S[k]=1;e.className="ok";e.textContent="✅ Дұрыс! "+m}else{e.className="er";e.textContent="❌ Қайта есептеп көріңіз."}}
+function d9(){const T=+$("t9").value,P=+$("p9").value,V=8.314*T/P,h=Math.min(150,10+V*1.7);$("t9v").textContent=T;$("p9v").textContent=P;let dots="";
+ for(let i=0;i<10;i++)dots+='<circle cx="'+(112+i*29%78)+'" cy="'+(160-i*53%Math.max(12,h-16))+'" r="3.5" fill="#6a4cff"/>';
+ $("s9").innerHTML='<rect x="100" y="10" width="100" height="160" fill="none" stroke="currentColor" stroke-width="3"/><rect x="102" y="'+(170-h)+'" width="96" height="'+h+'" fill="#6a4cff" opacity=".2"/><rect x="98" y="'+(162-h)+'" width="104" height="8" fill="#0f9d78"/><line x1="150" y1="'+(162-h)+'" x2="150" y2="4" stroke="currentColor" stroke-width="3"/>'+dots;
+ $("v9").textContent="V = "+V.toFixed(1)+" л"}
+$("t9").oninput=$("p9").oninput=d9;d9();$("c9").onclick=()=>num(9,22.4,.4,"r9","lab9","V = RT/P = 8,314·273/101,3 ≈ 22,4 л");
+function d10(){const m=+$("m10").value,V=+$("v10").value,C=m/58.5/(V/1000),h=V*.24;$("m10v").textContent=m.toFixed(3);$("v10v").textContent=V;
+ $("s10").innerHTML='<rect x="50" y="'+(150-h)+'" width="100" height="'+h+'" fill="#6a4cff" opacity="'+Math.min(.85,.1+C*1.6)+'"/><path d="M50 20v130h100V20" fill="none" stroke="currentColor" stroke-width="3"/>';
+ $("c10").textContent="C = "+C.toFixed(3)+" моль/л"}
+$("m10").oninput=$("v10").oninput=d10;d10();
+$("k10").onclick=()=>{const m=+$("m10").value,V=+$("v10").value,C=m/58.5/(V/1000),r=$("r10");if(V===250&&Math.abs(C-.2)<=.004){S.lab10=1;r.className="ok";r.textContent="✅ Дұрыс! m = 0,2·0,25·58,5 = 2,925 г"}else{r.className="er";r.textContent="❌ Мақсатқа жетпедік: C = "+C.toFixed(3)+" М, V = "+V+" мл."}};
+const CC=[.001,.01,.1,1];
+function d11(){const C=CC[+$("c11").value],h=-Math.log10(C),a=-Math.log10(Math.sqrt(1.8e-5*C));$("c11v").textContent=C;
+ $("s11").innerHTML='<text x="8" y="30" font-size="12" fill="currentColor">HCl</text><rect x="70" y="14" width="'+h*80+'" height="22" rx="5" fill="#0f9d78"/><text x="'+(78+h*80)+'" y="30" font-size="12" fill="currentColor">pH '+h.toFixed(2)+'</text><text x="8" y="80" font-size="12" fill="currentColor">CH₃COOH</text><rect x="70" y="64" width="'+a*80+'" height="22" rx="5" fill="#6a4cff"/><text x="'+(78+a*80)+'" y="80" font-size="12" fill="currentColor">pH '+a.toFixed(2)+'</text>';
+ $("p11").textContent="Сірке қышқылының диссоциациялану дәрежесі α ≈ "+Math.min(100,Math.sqrt(1.8e-5/C)*100).toFixed(1)+" %. HCl толық диссоциацияланады."}
+$("c11").oninput=d11;d11();$("k11").onclick=()=>num(11,2.87,.1,"r11","lab11","[H⁺] = √(Ka·C) = √(1,8·10⁻⁶), pH ≈ 2,87");
+const TH=[["NaOH (қатты)",8],["NH₄NO₃",-6],["CaCl₂ (сусыз)",11],["KNO₃",-3]];
+$("b12").innerHTML=TH.map((x,i)=>'<button class="btn s" data-i="'+i+'">'+x[0]+'</button>').join("");
+$("b12").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const x=TH[i],T=20+x[1],y=170-(T-5)*3.2;
+ $("s12").innerHTML='<rect x="50" y="10" width="20" height="150" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="168" r="14" fill="#d93b3b"/><rect x="56" y="'+y+'" width="8" height="'+(168-y)+'" fill="#d93b3b"/><text x="85" y="'+(y+4)+'" font-size="13" fill="currentColor">'+T+' °C</text>';
+ $("o12").textContent=x[0]+": ΔT = "+(x[1]>0?"+":"")+x[1]+" °C – "+(x[1]>0?"экзотермиялық (жылу бөлінеді)":"эндотермиялық (жылу сіңіріледі)")+". Q ≈ 55·4,18·"+Math.abs(x[1])+" ≈ "+(55*4.18*Math.abs(x[1])/1000).toFixed(2)+" кДж"};
+$("c12").onclick=()=>chk("t12","NH₄NO₃","r12","lab12","NH₄NO₃ ерігенде жылу сіңіріледі, температура ең көп түседі.");
+const HR={"Cl₂":3,"Br₂":2,"I₂":1},HA=[["KCl","Cl₂"],["KBr","Br₂"],["KI","I₂"]],HC={"Br₂":"#e08a1e","I₂":"#6b3a1f"};let h13=null,a13=null;
+function b13(){$("h13").innerHTML=Object.keys(HR).map(x=>'<button class="btn s'+(h13===x?' on':'')+'" data-h="'+x+'">'+x+'</button>').join("");$("hs13").innerHTML=HA.map((x,i)=>'<button class="btn s'+(a13===i?' on':'')+'" data-a="'+i+'">'+x[0]+'</button>').join("")}
+b13();
+function r13(){if(h13===null||a13===null)return;const an=HA[a13][1],o=$("o13");
+ if(HR[h13]>HR[an])o.innerHTML='<span class="ok">✅</span> '+h13.replace("₂","")+"₂ + 2"+HA[a13][0]+" → 2"+"K"+h13[0]+h13.slice(1).replace("₂","")+" + "+an+' <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+HC[an]+';vertical-align:middle"></span> ерітінді боялды';
+ else o.innerHTML='<span class="er">❌</span> '+h13+" + "+HA[a13][0]+": реакция жүрмейді ("+h13+" белсенділігі төмен немесе тең)"}
+$("h13").onclick=e=>{if(e.target.dataset.h){h13=e.target.dataset.h;b13();r13()}};$("hs13").onclick=e=>{if(e.target.dataset.a){a13=+e.target.dataset.a;b13();r13()}};
+$("c13").onclick=()=>chk("t13","Cl₂","r13","lab13","Белсенділік F₂ > Cl₂ > Br₂ > I₂ ретімен кемиді.");
+const HY=[["Этан",0],["Этилен",1],["Ацетилен",1],["Бензол",0]],RGT=[["Br₂ суы","#f0a030"],["KMnO₄ ерітіндісі","#7a1fa2"]];let hy=null,rg=null;
+function b14(){$("hc14").innerHTML=HY.map((x,i)=>'<button class="btn s'+(hy===i?' on':'')+'" data-h="'+i+'">'+x[0]+'</button>').join("");$("ht14").innerHTML=RGT.map((x,i)=>'<button class="btn s'+(rg===i?' on':'')+'" data-g="'+i+'">'+x[0]+'</button>').join("")}
+b14();
+function r14(){if(hy===null||rg===null)return;const sw=c=>'<span style="display:inline-block;width:22px;height:22px;border-radius:50%;border:1px solid var(--bd);background:'+c+';vertical-align:middle"></span>',y=HY[hy][1];
+ $("o14").innerHTML=sw(RGT[rg][1])+" → "+sw(y?"transparent":RGT[rg][1])+" "+HY[hy][0]+" + "+RGT[rg][0]+": "+(y?"<b class='ok'>түссізденеді</b> (қанықпаған, π-байланыс)":"<b class='er'>өзгермейді</b>")}
+$("hc14").onclick=e=>{if(e.target.dataset.h!==undefined){hy=+e.target.dataset.h;b14();r14()}};$("ht14").onclick=e=>{if(e.target.dataset.g!==undefined){rg=+e.target.dataset.g;b14();r14()}};
+$("c14").onclick=()=>chk("t14","Бензол","r14","lab14","Бензолдағы π-жүйе делокализацияланған, бром суымен әрекеттеспейді.");
+const OX=[["H₂SO₄","S",6],["KMnO₄","Mn",7],["K₂Cr₂O₇","Cr",6],["NH₃","N",-3],["H₂O₂","O",-1],["CO₂","C",4],["NaH","H",-1],["Fe₂O₃","Fe",3],["NO₂","N",4],["HNO₃","N",5]];let ox=null,oc=0;
+function nx15(){ox=OX[Math.random()*OX.length|0];$("q15").textContent=ox[0]+" ішіндегі "+ox[1]+" элементінің тотығу дәрежесі?";$("a15").value=""}
+$("k15").onclick=()=>{const v=parseInt($("a15").value.replace("−","-").replace("+",""),10),r=$("r15");
+ if(v===ox[2]){oc++;r.className="ok";r.textContent="✅ Дұрыс! Дұрыс саны: "+oc+" / 5";if(oc>=5)S.lab15=1}else{r.className="er";r.textContent="❌ Дұрыс жауап: "+(ox[2]>0?"+":"")+ox[2]+". Кеңес: молекуладағы дәрежелер қосындысы 0."}nx15()};nx15();
+const IS=[["Йод-131",8,"тәулік"],["Кобальт-60",5.3,"жыл"],["Көміртек-14",5730,"жыл"]];
+$("i16").innerHTML=IS.map((x,i)=>'<option value="'+i+'">'+x[0]+' (T½ = '+x[1]+' '+x[2]+')</option>').join("");
+function d16(){const x=IS[+$("i16").value],n=+$("n16").value,f=Math.pow(.5,n),k=Math.round(f*100);let d="";
+ for(let i=0;i<100;i++)d+='<circle cx="'+(15+i%10*21)+'" cy="'+(15+(i/10|0)*21)+'" r="7" fill="'+(i<k?"#0f9d78":"#9aa7a3")+'" opacity="'+(i<k?1:.25)+'"/>';
+ $("s16").innerHTML=d;$("n16v").textContent=(n*x[1]).toFixed(1)+" "+x[2]+" ("+n+" T½)";$("p16").textContent="Қалды: "+(f*100).toFixed(1)+" %"}
+$("i16").onchange=$("n16").oninput=d16;d16();$("k16").onclick=()=>num(16,12.5,.3,"r16","lab16","0,5³ = 0,125 = 12,5 %");
+
+// Topic tasks
+const TYP=["t","m","f","o"],nrm=t=>String(t).toLowerCase().replace(/\s+/g,"").replace(/[₀-₉]/g,c=>"₀₁₂₃₄₅₆₇₈₉".indexOf(c)).replace(/⁺/g,"+").replace(/[.]+$/,"");
+const TOP=[
+{n:"Қышқыл мен негіз",ic:"🧪",
+ t:[["pH = 2 орта қандай?",["Қышқыл","Бейтарап","Сілтілік"],0],["Фенолфталеин қай ортада қызғылт болады?",["Қышқыл","Сілтілік","Бейтарап"],1],["Күшті қышқыл мен сілті бейтараптанғанда pH шамамен:",["3","7","11"],1],["0,01 М HCl ерітіндісінің pH-ы:",["1","2","12"],1]],
+ m:[["HCl","Күшті қышқыл"],["NaOH","Күшті негіз"],["CH₃COOH","Әлсіз қышқыл"],["NH₃","Әлсіз негіз"]],
+ f:[["Бейтарап ортада pH ___ тең.",["7","жеті"]],["pH = −lg[___].",["h+","h⁺","h"]],["Лакмус қышқылда ___ түске боялады.",["қызыл"]]],
+ o:["Бейтараптану реакциясында неге жылу бөлінеді? Қысқаша түсіндіріңіз.","H⁺ және OH⁻ иондары қосылып су түзеді, бұл процесс экзотермиялық",["су","жылу","ион"]]},
+{n:"Металдар және электролиз",ic:"⚡",
+ t:[["Қайсысы ең белсенді металл?",["Ag","Zn","Mg"],2],["Электролизде катодта жүретін процесс:",["Тотығу","Тотықсыздану","Жану"],1],["Cu + ZnSO₄ → ?",["Реакция жүреді","Реакция жүрмейді","Жарылыс болады"],1],["NaCl ерітіндісін электролиздегенде катодта бөлінеді:",["Na","H₂","Cl₂"],1]],
+ m:[["Mg","Ең белсенді"],["Fe","Орташа белсенді"],["Cu","Сутектен кейін тұрады"],["Ag","Ең төмен белсенді"]],
+ f:[["Анодта ___ процесі жүреді.",["тотығу"]],["Сутектен солдағы металдар қышқылдан ___ ығыстырады.",["сутекті","сутегін","сутек","h2"]],["Катод – ___ зарядталған электрод.",["теріс","минус","-","−"]]],
+ o:["Неге мыс темір сульфатының ерітіндісінен темірді ығыстыра алмайды?","Мыстың белсенділігі темірден төмен, белсенділік қатарында сутектен кейін тұр",["белсенділік","төмен","қатар"]]},
+{n:"Молекула құрылысы",ic:"🧬",
+ t:[["CO₂ молекуласының геометриясы:",["Бұрыштық","Сызықты","Тетраэдр"],1],["Метандағы көміртектің гибридтенуі:",["sp","sp²","sp³"],2],["H₂O молекуласындағы H–O–H бұрышы:",["180°","109,5°","104,5°"],2],["NaCl-дағы байланыс түрі:",["Иондық","Металдық","Полярсыз коваленттік"],0]],
+ m:[["CH₄","Тетраэдр"],["BF₃","Үшбұрышты жазық"],["SF₆","Октаэдр"],["C₂H₂","Сызықты"]],
+ f:[["Қос байланыс бір σ және бір ___ байланыстан тұрады.",["π","пи"]],["Бензолдағы көміртек атомдары ___ гибридтенген.",["sp²","sp2"]],["Электртерістігі әртүрлі атомдар арасында ___ коваленттік байланыс түзіледі.",["полярлы"]]],
+ o:["Неге су молекуласы бұрыштық, ал CO₂ сызықты? Бос электрон жұптарын ескеріп түсіндіріңіз.","Оттегінде 2 бос электрон жұбы бар, ол бұрышты жасайды; CO₂-де орталық атомда бос жұп жоқ",["бос","жұп","электрон"]]},
+{n:"Ерітінділер және есептер",ic:"⚖️",
+ t:[["0,5 моль NaOH массасы (M = 40):",["10 г","20 г","40 г"],1],["Молярлық концентрацияның өлшем бірлігі:",["г/л","моль/л","%"],1],["Температура артқанда көптеген қатты заттардың ерігіштігі:",["Артады","Кемиді","Өзгермейді"],0],["20 г тұз + 80 г су: массалық үлес:",["20%","25%","80%"],0]],
+ m:[["ω","Массалық үлес"],["C","Молярлық концентрация"],["n","Зат мөлшері"],["M","Молярлық масса"]],
+ f:[["n = m / ___.",["m"]],["Қаныққан ерітіндіні суытқанда артық тұз ___ түседі.",["тұнбаға","кристалл"]],["22,4 л/моль – қалыпты жағдайдағы газдың ___ көлемі.",["молярлық"]]],
+ o:["250 мл 0,2 М NaCl ерітіндісін қалай дайындайсыз? Есептеу мен әрекет тәртібін жазыңыз.","n = 0,05 моль, m = 2,925 г; тұзды колбаға салып, 250 мл белгіге дейін су құяды",["2,9","колба","су"]]},
+{n:"Жылдамдық және термохимия",ic:"⏱️",
+ t:[["Температура 10 °C артса, жылдамдық шамамен:",["2–4 есе артады","Өзгермейді","Кемиді"],0],["Катализатор не істейді?",["Реакцияны жылдамдатады","Массаны арттырады","Өнім шығымын өзгертеді"],0],["Экзотермиялық реакцияда ΔH:",["< 0","> 0","= 0"],0],["NH₄NO₃ суда еріген кезде температура:",["Төмендейді","Артады","Өзгермейді"],0]],
+ m:[["Концентрация артса","Жылдамдық артады"],["Катализатор","Активтендіру энергиясын төмендетеді"],["Экзотермиялық","Жылу бөлінеді"],["Эндотермиялық","Жылу сіңіріледі"]],
+ f:[["Q = m · c · ___.",["δt","δ t","dt","∆t","t"]],["Температура көтерілгенде жылдамдық ___.",["артады","өседі"]],["Реакцияға түсетін бастапқы заттар – ___.",["реагенттер","реагент"]]],
+ o:["Неге ұнтақталған мырыш бүтін мырышқа қарағанда қышқылмен тез әрекеттеседі?","Жанасу бетінің ауданы үлкен",["бет","аудан","жанас"]]},
+{n:"Органикалық химия",ic:"🛢️",
+ t:[["Этиленнің формуласы:",["C₂H₆","C₂H₄","C₂H₂"],1],["Бром суын түссіздендіретін зат:",["Метан","Этилен","Этан"],1],["Спирттің функционалдық тобы:",["–OH","–COOH","–NH₂"],0],["Бензолдағы C–C байланыстары:",["Тек жай","Тек қос","Бірдей, делокализацияланған"],2]],
+ m:[["C₂H₅OH","Этанол"],["CH₃COOH","Сірке қышқылы"],["C₂H₂","Ацетилен"],["C₆H₆","Бензол"]],
+ f:[["Алкендерде көміртектер арасында ___ байланыс бар.",["қос"]],["Метанның формуласы – ___.",["ch4","ch₄"]],["Спирттерде ___ функционалдық топ болады.",["гидроксил","oh","-oh","–oh"]]],
+ o:["Алкан мен алкенді бром суымен қалай ажыратасыз? Бақылауды сипаттаңыз.","Алкен бром суын түссіздендіреді, алкан түссіздендірмейді",["түссіз","алкен","бром"]]},
+{n:"Атом және периодтық жүйе",ic:"⚛️",
+ t:[["Атом ядросы мыналардан тұрады:",["Протон және нейтрон","Протон және электрон","Электрон және нейтрон"],0],["Na атомындағы электрон саны (Z = 11):",["10","11","23"],1],["Период нөмірі нені көрсетеді?",["Энергетикалық деңгей санын","Валенттік электрон санын","Нейтрон санын"],0],["Қайсысы галоген?",["Ne","Cl","Na"],1]],
+ m:[["Протон","Оң заряд"],["Электрон","Теріс заряд"],["Нейтрон","Заряды жоқ"],["Изотоптар","Нейтрон саны әртүрлі атомдар"]],
+ f:[["Элементтің реттік нөмірі ядродағы ___ санына тең.",["протон","протондар"]],["Топта жоғарыдан төмен қарай металдық қасиет ___.",["артады","өседі"]],["Протон саны бірдей, нейтрон саны әртүрлі атомдар – ___.",["изотоптар","изотоп"]]],
+ o:["Неге 1-топ элементтері белсенді металдар? Сыртқы электрон қабатына сүйеніп түсіндіріңіз.","Сыртқы қабатта 1 электрон бар, оны оңай беріп катион түзеді",["сыртқы","электрон","бер"]]},
+{n:"Тотығу-тотықсыздану",ic:"🔢",
+ t:[["H₂SO₄ ішіндегі күкірттің тотығу дәрежесі:",["+4","+6","−2"],1],["Тотықтырғыш электронды:",["Қабылдайды","Береді","Өзгертпейді"],0],["Zn + CuSO₄ → ZnSO₄ + Cu реакциясында тотығатын зат:",["Zn","Cu²⁺","SO₄²⁻"],0],["Қай реакция тотығу-тотықсыздану реакциясы?",["NaOH + HCl → NaCl + H₂O","2Na + Cl₂ → 2NaCl","CaCO₃ → CaO + CO₂"],1]],
+ m:[["Тотығу","Электрон беру"],["Тотықсыздану","Электрон қабылдау"],["Тотықтырғыш","Электрон қабылдайтын зат"],["Тотықсыздандырғыш","Электрон беретін зат"]],
+ f:[["Қарапайым заттағы тотығу дәрежесі ___ тең.",["0","нөл"]],["Тотығу кезінде тотығу дәрежесі ___.",["артады","өседі"]],["Молекуладағы барлық тотығу дәрежелерінің қосындысы ___ тең.",["0","нөл"]]],
+ o:["KMnO₄ неге күшті тотықтырғыш? Mn-ның тотығу дәрежесіне сүйеніңіз.","Mn +7 жоғары дәрежеде, электрон қабылдап төмендеуге бейім",["+7","электрон","қабылда"]]},
+{n:"Газ заңдары",ic:"🎈",
+ t:[["Тұрақты температурада қысым артса, газ көлемі:",["Артады","Кемиді","Өзгермейді"],1],["Қ.ж. 1 моль газдың көлемі:",["11,2 л","22,4 л","44,8 л"],1],["Идеал газ теңдеуі:",["PV = nRT","P = nV","V = nP"],0],["Тұрақты қысымда температура артса, көлем:",["Артады","Кемиді","Өзгермейді"],0]],
+ m:[["Бойль–Мариотт","T = const"],["Шарль","P = const"],["Гей-Люссак","V = const"],["Авогадро","Бірдей V-да молекула саны бірдей"]],
+ f:[["Қалыпты жағдайда температура ___ °C.",["0","нөл"]],["Қ.ж. газдың молярлық көлемі ___ л/моль.",["22,4","22.4"]],["0 °C = ___ K.",["273"]]],
+ o:["Неге жабық ыдыста газды қыздырғанда қысым артады?","Молекулалардың жылдамдығы артады, қабырғаға соққы көбейеді",["жылдамдық","соққы","молекула"]]},
+{n:"Электролиттік диссоциация",ic:"💧",
+ t:[["Күшті электролит:",["CH₃COOH","NaCl","C₂H₅OH"],1],["Қайсысы электролит емес?",["Глюкоза","KOH","HNO₃"],0],["Қышқыл диссоциацияланғанда түзіледі:",["H⁺ катиондары","OH⁻ аниондары","Тек Na⁺"],0],["BaSO₄ суда:",["Жақсы ериді","Нашар ериді","Қышқыл түзеді"],1]],
+ m:[["NaCl","Na⁺ және Cl⁻"],["HCl","H⁺ және Cl⁻"],["NaOH","Na⁺ және OH⁻"],["K₂SO₄","2K⁺ және SO₄²⁻"]],
+ f:[["Ерітіндіде иондарға ыдырайтын зат – ___.",["электролит"]],["Әлсіз электролитте диссоциация дәрежесі ___.",["аз","кіші","төмен"]],["Ионды алмасу реакциясы тұнба, газ немесе ___ түзілгенде жүреді.",["су","әлсіз электролит"]]],
+ o:["HCl + NaOH реакциясының қысқаша иондық теңдеуін жазып, түсіндіріңіз.","H⁺ + OH⁻ → H₂O",["h","oh","су"]]},
+{n:"Тұздар және гидролиз",ic:"🧂",
+ t:[["Na₂CO₃ ерітіндісінің ортасы:",["Қышқыл","Сілтілік","Бейтарап"],1],["NaCl ерітіндісінің ортасы:",["Қышқыл","Сілтілік","Бейтарап"],2],["NH₄Cl ерітіндісінің ортасы:",["Қышқыл","Сілтілік","Бейтарап"],0],["Қайсысы тұз?",["HCl","NaOH","CaCO₃"],2]],
+ m:[["Орташа тұз","NaCl"],["Қышқыл тұз","NaHCO₃"],["Негіздік тұз","Cu(OH)Cl"],["Қос тұз","KAl(SO₄)₂"]],
+ f:[["Тұздың су әсерінен ыдырауы – ___.",["гидролиз"]],["Күшті қышқыл мен күшті негіз тұзының ортасы ___.",["бейтарап"]],["Тұз металл катионы мен ___ анионынан тұрады.",["қышқыл қалдығы","қышқылдық қалдық"]]],
+ o:["Неге Na₂CO₃ ерітіндісі сілтілік орта көрсетеді?","CO₃²⁻ гидролизденіп OH⁻ түзеді",["гидролиз","oh"]]},
+{n:"Бейметалдар",ic:"🧴",
+ t:[["Ең белсенді галоген:",["I₂","Cl₂","F₂"],2],["Аммиактың формуласы:",["NH₃","NO₂","N₂O"],0],["Күкірт қышқылы:",["H₂SO₃","H₂SO₄","H₂S"],1],["Азот қышқылы:",["HNO₂","HNO₃","NH₄OH"],1]],
+ m:[["Cl₂","Сары-жасыл газ"],["Br₂","Қызыл-қоңыр сұйықтық"],["I₂","Күлгін-қара кристалл"],["S","Сары ұнтақ"]],
+ f:[["Галогендердің белсенділігі топта жоғарыдан төмен қарай ___.",["кемиді","азаяды","төмендейді"]],["Аммиак суда еріп, ортасы ___ болады.",["сілтілік"]],["Азот ауаның шамамен ___ % құрайды.",["78"]]],
+ o:["Хлорды суды тазартуда не үшін қолданады?","Хлор күшті тотықтырғыш, микроорганизмдерді жояды",["тотық","бактер","микроб"]]},
+{n:"Оттекті органика",ic:"🍯",
+ t:[["Этанолдың формуласы:",["CH₃OH","C₂H₅OH","C₃H₇OH"],1],["Карбон қышқылының функционалдық тобы:",["–COOH","–OH","–CHO"],0],["Альдегидтің функционалдық тобы:",["–CHO","–COOH","–NH₂"],0],["Сірке қышқылы мен этанолдан түзіледі:",["Күрделі эфир","Альдегид","Алкан"],0]],
+ m:[["Метанол","CH₃OH"],["Этанол","C₂H₅OH"],["Сірке қышқылы","CH₃COOH"],["Формальдегид","HCHO"]],
+ f:[["Спирттің функционалдық тобы – ___ топ.",["гидроксил","oh","-oh","–oh"]],["Спирт пен қышқыл арасындағы реакция – ___.",["этерификация"]],["Карбоксил тобының формуласы – ___.",["-cooh","–cooh","cooh"]]],
+ o:["Неге этанол суда жақсы ериді?","Гидроксил тобы сумен сутектік байланыс түзеді",["сутек","гидрокс","байланыс"]]},
+{n:"Биомолекулалар",ic:"🥩",
+ t:[["Белоктың құрылыс бірлігі:",["Глюкоза","Аминқышқыл","Глицерин"],1],["Крахмал – бұл:",["Полисахарид","Белок","Май"],0],["Майлардың гидролизінде түзіледі:",["Глицерин және карбон қышқылдары","Глюкоза","Аминқышқылдар"],0],["Глюкозаның формуласы:",["C₆H₁₂O₆","C₁₂H₂₂O₁₁","C₂H₅OH"],0]],
+ m:[["Глюкоза","Моносахарид"],["Сахароза","Дисахарид"],["Целлюлоза","Полисахарид"],["Аминқышқыл","–NH₂ және –COOH тобы бар"]],
+ f:[["Белоктар ___ қалдықтарынан тұрады.",["аминқышқыл","аминқышқылдар"]],["Крахмалды анықтайтын реагент – ___ ерітіндісі.",["йод"]],["Ферменттер – биологиялық ___.",["катализатор","катализаторлар"]]],
+ o:["Ферменттер неге температураға сезімтал?","Жоғары температурада белоктың құрылымы бұзылады (денатурация)",["белок","денатурац","құрылым"]]},
+{n:"Химиялық тепе-теңдік",ic:"🔁",
+ t:[["Қысым артса, тепе-теңдік ығысады:",["Газ молекулалары аз жаққа","Көп жаққа","Ығыспайды"],0],["Катализатор тепе-теңдікті:",["Ығыстырмайды","Оңға ығыстырады","Солға ығыстырады"],0],["Экзотермиялық реакцияда температура көтерілсе:",["Солға ығысады","Оңға ығысады","Өзгермейді"],0],["Тепе-теңдікте тура және кері реакция жылдамдығы:",["Тең","Тура көп","Кері көп"],0]],
+ m:[["Реагентті қосу","Өнім көбейеді"],["Катализатор қосу","Тепе-теңдік ығыспайды"],["Экзотермиялықты қыздыру","Солға ығысады"],["Қысымды арттыру (газ)","Моль саны аз жаққа ығысады"]],
+ f:[["Тепе-теңдік принципін ұсынған ғалым – Ле ___.",["шателье"]],["Тепе-теңдікте концентрациялар ___.",["тұрақты","өзгермейді"]],["Қайтымды реакция белгісі – ___.",["⇌","⇄","<->"]]],
+ o:["N₂ + 3H₂ ⇌ 2NH₃ + Q реакциясында аммиак шығымын арттыру үшін қысым мен температураны қалай өзгертесіз?","Қысымды арттыру (газ моль саны азаяды), температураны төмендету (экзотермиялық)",["қысым","арт","температур","төмен"]]},
+{n:"Радиоактивтілік",ic:"☢️",
+ t:[["Жарты ыдырау периоды – бұл:",["Ядролардың жартысы ыдырайтын уақыт","Заттың массасы жартыланатын уақыт","Толық ыдырау уақыты"],0],["α-бөлшек – бұл:",["Гелий ядросы","Электрон","Протон"],0],["3 жарты периодтан кейін қалады:",["50%","25%","12,5%"],2],["Радиоактивтілікті ашқан ғалым:",["Беккерель","Менделеев","Дальтон"],0]],
+ m:[["α-ыдырау","Гелий ядросы шығады"],["β-ыдырау","Электрон шығады"],["γ-сәуле","Электромагниттік толқын"],["Көміртек-14","Археологияда жасты анықтайды"]],
+ f:[["Протон мен нейтрон қосындысы – ___ сан.",["массалық"]],["Сәулеленуді өлшейтін құрал – ___ санағышы.",["гейгер","гейгера"]],["Беккерель ___ тұздарымен жұмыс істеген.",["уран"]]],
+ o:["Көміртек-14 әдісі археологияда не үшін қолданылады?","C-14 жарты периоды 5730 жыл, қалдық мөлшері бойынша жасты есептейді",["жарты","жас","5730","ыдыра"]]},
+{n:"Экология және қауіпсіздік",ic:"🌍",
+ t:[["Қышқыл жаңбырға себепші газ:",["SO₂","He","N₂"],0],["Парниктік эффектті күшейтетін газ:",["CO₂","O₂","Ar"],0],["Қышқылды сұйылтқанда:",["Қышқылды суға құяды","Суды қышқылға құяды","Бірден араластырады"],0],["Зертханадағы қорғаныс:",["Көзілдірік және қолғап","Құлаққап","Қолшатыр"],0]],
+ m:[["CO₂","Парниктік газ"],["SO₂","Қышқыл жаңбыр"],["O₃","Озон қабаты"],["Фреондар","Озон қабатын бұзады"]],
+ f:[["Қышқылды сұйылтқанда қышқылды ___ құяды.",["суға"]],["Улы газбен жұмыс ___ шкафында жүргізіледі.",["тартпа","сорғыш"]],["Озон қабаты ___ сәулелерден қорғайды.",["ультракүлгін","уф"]]],
+ o:["Зертханада қышқыл теріге тисе не істейсіз? Қадамдарын жазыңыз.","Көп сумен жуу, нейтралдау, мұғалімге хабарлау",["су","жуу","мұғалім","хабарла"]]}];
+let tcur=0;
+function rtp(){const T=TOP[tcur],cnt=i=>TYP.filter(y=>S.tk&&(i+"-"+y) in S.tk).length,pl=y=>'<span class="pill" data-y="'+y+'">'+((S.tk&&S.tk[tcur+"-"+y]!==undefined)?S.tk[tcur+"-"+y]+"%":"")+'</span>';
+ $("tpb").innerHTML=TOP.map((t,i)=>'<button class="btn s'+(i===tcur?' on':'')+'" data-p="'+i+'">'+t.ic+" "+t.n+" · "+cnt(i)+"/4</button>").join("");
+ $("tk").innerHTML='<div class="card"><h3>📝 Тест '+pl("t")+'</h3>'+T.t.map((q,i)=>'<div class="q"><b>'+(i+1)+". "+q[0]+'</b>'+q[1].map((o,j)=>'<label><input type="radio" name="tq'+i+'" value="'+j+'"> '+o+'</label>').join("")+'<div id="tr'+i+'"></div></div>').join("")+'<button class="btn" id="tkt">Тексеру</button></div>'
+ +'<div class="card"><h3>🔗 Сәйкестендіру '+pl("m")+'</h3>'+T.m.map((p,i)=>'<div style="display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap"><b style="min-width:120px">'+p[0]+'</b><select data-i="'+i+'"><option value="">таңда</option>'+T.m.map(x=>x[1]).slice().sort().map(o=>'<option>'+o+'</option>').join("")+'</select><span></span></div>').join("")+'<button class="btn" id="tkm">Тексеру</button></div>'
+ +'<div class="card"><h3>✍️ Толтыру '+pl("f")+'</h3>'+T.f.map((f,i)=>'<p>'+f[0].split("___").join('<input type="text" data-f="'+i+'" style="width:130px;display:inline-block"> ')+'<span></span></p>').join("")+'<button class="btn" id="tkf">Тексеру</button></div>'
+ +'<div class="card"><h3>💬 Ашық сұрақ '+pl("o")+'</h3><p><b>'+T.o[0]+'</b></p><textarea rows="4" id="tao" placeholder="Жауабыңызды жазыңыз..."></textarea><br><br><button class="btn" id="tko">🤖 ЖИ тексерсін</button><p id="tor" class="msg a" style="display:none;max-width:100%"></p></div>'}
+function tdone(y,v){const k=tcur+"-"+y;S.tk=S.tk||{};S.tk[k]=Math.max(+S.tk[k]||0,Math.round(v));const e=$("tk").querySelector('[data-y="'+y+'"]');if(e)e.textContent=S.tk[k]+"%";$("tpb").children[tcur].textContent=TOP[tcur].ic+" "+TOP[tcur].n+" · "+TYP.filter(z=>(tcur+"-"+z) in S.tk).length+"/4"}
+$("tpb").onclick=e=>{const b=e.target.closest("[data-p]");if(b){tcur=+b.dataset.p;rtp()}};
+$("tk").onclick=async e=>{const id=e.target.id,T=TOP[tcur];if(!id)return;
+ if(id==="tkt"){let n=0;T.t.forEach((q,i)=>{const c=document.querySelector("input[name=tq"+i+"]:checked"),r=$("tr"+i),ok=c&&+c.value===q[2];if(ok)n++;r.className=ok?"ok":"er";r.textContent=ok?"✅":"❌ Дұрыс жауап: "+q[1][q[2]]});tdone("t",n/T.t.length*100)}
+ if(id==="tkm"){let n=0;document.querySelectorAll("#tk select").forEach(sl=>{const ok=sl.value===T.m[sl.dataset.i][1];if(ok)n++;sl.nextSibling.textContent=ok?" ✅":" ❌"});tdone("m",n/T.m.length*100)}
+ if(id==="tkf"){let n=0;document.querySelectorAll("#tk input[data-f]").forEach(inp=>{const f=T.f[inp.dataset.f],ok=f[1].some(a=>nrm(a)===nrm(inp.value));if(ok)n++;inp.closest("p").lastChild.textContent=ok?" ✅":" ❌ ("+f[1][0]+")"});tdone("f",n/T.f.length*100)}
+ if(id==="tko"){const a=$("tao").value.trim(),r=$("tor");r.style.display="block";if(a.length<10){r.textContent="Жауапты толығырақ жазыңыз.";return}
+  let sc=null,cm="";if(SM){r.textContent="...";try{const x=await SM.json("Сен химия мұғалімісің. Сұрақ: "+T.o[0]+"\nЭталон жауап идеясы: "+T.o[1]+"\nОқушы жауабы: "+a+'\n\nОқушы жауабын 0–100 шкаласымен бағала. Тек JSON қайтар: {"s":сан,"c":"қазақша 1–2 сөйлемдік түсініктеме"}',{cache:false,modelTier:"quick"});sc=Math.max(0,Math.min(100,Math.round(+x.s||0)));cm=String(x.c||"")}catch(x){}}
+  if(sc===null){const low=a.toLowerCase();sc=Math.round(T.o[2].filter(k=>low.includes(k)).length/T.o[2].length*100);cm="ЖИ қолжетімсіз: кілт сөздер бойынша бағаланды."}
+  r.textContent=sc+" / 100. "+cm;tdone("o",sc)}};
+rtp();
+
+// ===== Labs 17-24, problems, reactions, games =====
+function mkLab(n,it,ts,res,mys){let sel=null,tst=null,hid=null,cnt=0;
+ const sw=c=>c?'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--bd);background:'+c+';vertical-align:middle"></span> ':"";
+ const draw=()=>{$("i"+n).style.display=hid===null?"flex":"none";$("i"+n).innerHTML=it.map((x,i)=>'<button class="btn s'+(sel===i?' on':'')+'" data-i="'+i+'">'+x+'</button>').join("");$("t"+n).innerHTML=ts.map((x,i)=>'<button class="btn s'+(tst===i?' on':'')+'" data-t="'+i+'">'+x+'</button>').join("")};
+ const show=()=>{const i=hid!==null?hid:sel;if(i===null||tst===null)return;const r=res(i,tst);$("o"+n).innerHTML=sw(r[1])+(hid!==null?"":"<b>"+it[i]+"</b> + "+ts[tst]+": ")+r[0]};
+ $("i"+n).onclick=e=>{if(e.target.dataset.i!==undefined){sel=+e.target.dataset.i;draw();show()}};
+ $("t"+n).onclick=e=>{if(e.target.dataset.t!==undefined){tst=+e.target.dataset.t;draw();show()}};draw();
+ if(mys){$("m"+n).onclick=()=>{hid=Math.random()*it.length|0;sel=null;tst=null;$("o"+n).textContent="Белгісіз үлгі алынды. Реагент таңдаңыз.";$("v"+n).textContent="";$("a"+n).innerHTML=it.map((x,i)=>'<button class="btn s" data-a="'+i+'">'+x+'</button>').join("");draw()};
+  $("a"+n).onclick=e=>{const a=e.target.dataset.a;if(a===undefined||hid===null)return;const v=$("v"+n);
+   if(+a===hid){cnt++;v.className="ok";v.textContent="✅ Дұрыс: "+it[hid]+" · Дұрыс жауап: "+cnt+" / 3";if(cnt>=3)S["lab"+n]=1;hid=null;$("a"+n).innerHTML="";draw()}else{v.className="er";v.textContent="❌ Қате. Тағы сынақ жасап көріңіз."}}}}
+const N0=["өзгеріс жоқ"];
+const R18=[[["газ"],["газ"],["сұйықтық"],["қатты зат (оңай буланады)"]],[["ақшыл-сары","#f2f0a0"],["сары-жасыл","#b5d63a"],["қызыл-қоңыр","#a8321d"],["күлгін-қара","#3b2a55"]],[["суды ыдыратып, O₂ бөледі"],["жақсы ериді (хлорлы су)"],["аздап ериді (бромды су, сарғыш)"],["суда нашар, спиртте жақсы ериді"]],[N0,N0,N0,["көк түс шығады!","#1d2a8f"]],[["жарылыспен әрекеттеседі"],["жарқырап жанады: 2Na + Cl₂ → 2NaCl"],["қыздырғанда әрекеттеседі"],["баяу әрекеттеседі"]]];
+mkLab(18,["F₂","Cl₂","Br₂","I₂"],["Агрегаттық күйі","Түсі","Суда","Крахмалмен","Натриймен"],(i,t)=>R18[t][i],true);
+const R20=[[["сутек бөлінеді (көпіршік)"],["сутек бөлінеді"],["сутек бөлінеді"]],[N0,["тұнба ериді, қою көк ерітінді (глицерат)","#1e5fd8"],N0],[N0,N0,["күлгін түс шығады","#7a3fb0"]],[["Cu қалпына келеді, өткір иіс (ацетальдегид)","#c8693a"],["әлсіз тотығады"],N0]];
+mkLab(20,["Этанол","Глицерин","Фенол"],["Na металы","Cu(OH)₂ (жаңа тұнба)","FeCl₃ ерітіндісі","Қыздырылған CuO"],(i,t)=>R20[t][i],true);
+const W0=["ақ тұнба","#fff"];
+const R22=[[["ақ ірімшік тәрізді тұнба (AgCl)","#fff"],N0,["ақ тұнба (Ag₂CO₃)","#fff"],N0,N0,N0],[N0,["ақ тұнба (BaSO₄)","#fff"],["ақ тұнба (BaCO₃)","#fff"],N0,N0,N0],[N0,N0,["газ бөлінеді (CO₂)"],N0,N0,N0],[N0,N0,N0,["қызыл түс (Fe(SCN)₃)","#b3121b"],N0,N0],[N0,N0,N0,["қоңыр тұнба Fe(OH)₃ (Fe³⁺ үшін)","#7a3b12"],["көк тұнба Cu(OH)₂ (Cu²⁺ үшін)","#3a7bd5"],["NH₃ иісі, дымқыл лакмус көгереді (NH₄⁺ үшін)"]],[N0,N0,N0,["қоңыр тұнба Fe(OH)₃","#7a3b12"],["көк тұнба, артық NH₃-те қою көк ерітінді","#1b3fae"],N0]];
+// R22 rows indexed by test: 0 Ag,1 Ba,2 HCl,3 KSCN,4 NaOH,5 NH3 ; columns by ion
+const R22T=[0,1,2,3,4,5].map(t=>[0,1,2,3,4,5].map(i=>({0:R22[0][i],1:R22[1][i],2:R22[2][i],3:R22[3][i]})[t]||N0));
+R22T[4]=[N0,N0,N0,["қоңыр тұнба Fe(OH)₃","#7a3b12"],["көк тұнба Cu(OH)₂","#3a7bd5"],["NH₃ иісі, дымқыл лакмус көгереді"]];
+R22T[5]=[N0,N0,N0,["қоңыр тұнба Fe(OH)₃","#7a3b12"],["көк тұнба, артық NH₃-те қою көк ерітінді","#1b3fae"],N0];
+mkLab(22,["Cl⁻","SO₄²⁻","CO₃²⁻","Fe³⁺","Cu²⁺","NH₄⁺"],["AgNO₃","BaCl₂","HCl","KSCN","NaOH (қыздыру)","NH₃·H₂O"],(i,t)=>R22T[t][i],true);
+const CP=[[1,0,0],[0,1,1],[1,0,1]],PO=[["сары тұнба PbI₂: Pb²⁺ бар","#f5d90a"],["қызыл түс Fe(SCN)₃: Fe³⁺ бар","#b3121b"],["қою көк түс: Cu²⁺ бар","#1b3fae"]];
+mkLab(19,["Топырақ А","Топырақ Б","Топырақ В"],["KI (Pb²⁺)","KSCN (Fe³⁺)","NH₃·H₂O (Cu²⁺)"],(i,t)=>CP[i][t]?PO[t]:N0,false);
+["a","b","c"].forEach(k=>$("k19"+k).innerHTML=["таңда","жоқ","Pb","Fe","Cu","Pb + Fe","Pb + Cu","Fe + Cu"].map(o=>"<option>"+o+"</option>").join(""));
+$("c19").onclick=()=>{const ok=$("k19a").value==="Pb"&&$("k19b").value==="Fe + Cu"&&$("k19c").value==="Pb + Cu",r=$("r19");if(ok){S.lab19=1;r.className="ok";r.textContent="✅ Дұрыс! А: Pb, Б: Fe және Cu, В: Pb және Cu."}else{r.className="er";r.textContent="❌ Әр үлгіге үш реагентті де қолданып көріңіз."}};
+
+const AT=[["C","#424242",4],["H","#f5f5f5",1],["O","#e53935",2],["N","#3f51b5",3]],TG=[["CH₄ (метан)",{C:1,H:4},"ch4"],["C₂H₆ (этан)",{C:2,H:6}],["C₂H₄ (этилен)",{C:2,H:4},"c2h4"],["C₂H₅OH (этанол)",{C:2,H:6,O:1},"etoh"],["CH₃COOH (сірке қышқылы)",{C:2,H:4,O:2}],["C₆H₆ (бензол)",{C:6,H:6},"c6h6"],["CH₃NH₂ (метиламин)",{C:1,H:5,N:1}]];
+let cn={C:0,H:0,O:0,N:0},done17={};
+$("g17").innerHTML=TG.map((x,i)=>'<option value="'+i+'">'+x[0]+'</option>').join("");
+function d17(){$("p17").innerHTML=AT.map(a=>'<div><b>'+a[0]+'</b> <button class="btn s" data-m="'+a[0]+'">−</button> '+cn[a[0]]+' <button class="btn s" data-p="'+a[0]+'">+</button></div>').join("");
+ let c="",k=0;AT.forEach(a=>{for(let j=0;j<cn[a[0]];j++){const x=20+k%12*23,y=20+(k/12|0)*26;c+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+a[1]+'" stroke="#888"/><text x="'+x+'" y="'+(y+4)+'" font-size="10" text-anchor="middle" fill="'+(a[0]==="H"?"#333":"#fff")+'">'+a[0]+'</text>';k++}});
+ $("s17").innerHTML=c;$("f17").textContent=AT.filter(a=>cn[a[0]]).map(a=>a[0]+(cn[a[0]]>1?cn[a[0]]:"")).join("")||"—"}
+$("p17").onclick=e=>{const m=e.target.dataset.m,p=e.target.dataset.p;if(m&&cn[m]>0)cn[m]--;if(p&&cn[p]<12)cn[p]++;d17()};
+$("z17").onclick=()=>{cn={C:0,H:0,O:0,N:0};d17();$("r17").textContent=""};
+$("k17").onclick=()=>{const t=TG[+$("g17").value],r=$("r17");
+ if(AT.every(a=>cn[a[0]]===(t[1][a[0]]||0))){done17[t[0]]=1;const v=Object.keys(done17).length;r.className="ok";r.textContent="✅ Дұрыс! "+t[0]+". Жиналған әртүрлі молекула: "+v+" / 3";if(v>=3)S.lab17=1;$("d17").style.display=t[2]?"":"none";$("d17").dataset.k=t[2]||""}
+ else{r.className="er";r.textContent="❌ Атом саны сәйкес емес. Кеңес: "+t[0]+" формуласындағы индекстерді санаңыз."}};
+$("d17").onclick=()=>{const k=$("d17").dataset.k;if(k){go("mol");if(inited){cur=k;qm=false;build();info()}}};d17();
+
+const WS=[["Құбыр суы",60,12],["Құдық суы",120,30],["Бұлақ суы",30,6],["Қатты су (үлгі)",80,24.3]];let w21=0;
+$("w21").innerHTML=WS.map((x,i)=>'<button class="btn s" data-w="'+i+'">'+x[0]+'</button>').join("");
+function d21(){const x=WS[w21],H=x[1]/20.04+x[2]/12.15,sd=+$("n21").value,R=Math.max(0,H-sd/53),c=R<2?"жұмсақ":R<4?"орташа":R<8?"қатты":"өте қатты";$("nv21").textContent=sd;
+ $("d21").textContent="H = "+H.toFixed(2)+" → "+R.toFixed(2)+" ммоль-экв/л ("+c+")";$("hb21").style.width=Math.min(100,R*10)+"%";$("c21t").textContent=x[0]+": Ca²⁺ "+x[1]+" мг/л, Mg²⁺ "+x[2]+" мг/л. Сода кермектікті 0-ге дейін ғана төмендетеді."}
+$("w21").onclick=e=>{if(e.target.dataset.w!==undefined){w21=+e.target.dataset.w;d21()}};$("n21").oninput=d21;d21();
+$("k21").onclick=()=>num(21,6,.15,"r21","lab21","80/20,04 + 24,3/12,15 ≈ 3,99 + 2,00 = 5,99");
+
+function d23(){const g=+$("s23").value,mm=+$("e23").value,ns=g/84*1000,n=Math.min(ns,mm),V=n/1000*22.4,lim=ns<mm?"сода":ns>mm?"сірке қышқылы":"екеуі де толық жұмсалады";$("sv23").textContent=g;$("av23").textContent=mm;
+ let f="";for(let i=0;i<Math.min(40,Math.round(n/2));i++)f+='<circle cx="'+(150+((i*37)%80-40))+'" cy="'+(70-(i*11)%55)+'" r="'+(5+i%4*2)+'" fill="#fff" stroke="#ccc"><animate attributeName="cy" from="'+(80-(i*11)%55)+'" to="'+(15-(i*7)%15)+'" dur="'+(1+i%5*.3)+'s" repeatCount="indefinite"/></circle>';
+ $("v23").innerHTML='<path d="M70 165L120 75h60l50 90z" fill="#8a5a3a"/>'+f;$("o23").textContent="Шектеуші реагент: "+lim+" · бөлінген CO₂ ≈ "+V.toFixed(2)+" л (қ.ж.)"}
+$("s23").oninput=$("e23").oninput=d23;d23();
+const CAB=[["Лимон шырыны (pH 2)","#e0245e"],["Сірке (pH 3)","#e55b94"],["Су (pH 7)","#8b5fbf"],["Сода (pH 8)","#3f6fd0"],["Сабын (pH 10)","#2eb8a0"],["Сілті (pH 13)","#d6c540"]];
+$("cb23").innerHTML=CAB.map((x,i)=>'<button class="btn s" data-c="'+i+'">'+x[0]+'</button>').join("");
+$("cb23").onclick=e=>{const i=e.target.dataset.c;if(i!==undefined)$("cc23").style.background=CAB[i][1]};
+$("c23").onclick=()=>num(23,1.12,.03,"r23","lab23","n = 4,2/84 = 0,05 моль; V = 0,05 · 22,4 = 1,12 л");
+
+const SB=["HCl","H₂SO₄","NaOH","CuSO₄","AgNO₃","NaCl","Na₂CO₃","BaCl₂","Zn","Fe"];
+const RX=[["HCl","NaOH","бейтараптану: NaCl + H₂O, жылу бөлінеді"],["H₂SO₄","NaOH","бейтараптану: Na₂SO₄ + H₂O"],["HCl","AgNO₃","ақ ірімшік тұнба AgCl↓","#fff"],["HCl","Na₂CO₃","CO₂↑ газ көпіршіктері"],["HCl","Zn","H₂↑ сутек бөлінеді"],["HCl","Fe","H₂↑ баяу, FeCl₂ (ашық жасыл ерітінді)","#bfe3c0"],["H₂SO₄","Na₂CO₃","CO₂↑ газ"],["H₂SO₄","BaCl₂","ақ тұнба BaSO₄↓","#fff"],["H₂SO₄","Zn","H₂↑ сутек"],["H₂SO₄","Fe","H₂↑ баяу"],["NaOH","CuSO₄","көк тұнба Cu(OH)₂↓","#3a7bd5"],["CuSO₄","Zn","қызыл Cu жабыны, Zn ериді","#c8693a"],["CuSO₄","Fe","Cu бөлінеді, ерітінді ашық жасыл","#c8693a"],["CuSO₄","Na₂CO₃","көгілдір-жасыл тұнба (CuCO₃)","#6fc2a6"],["CuSO₄","BaCl₂","ақ тұнба BaSO₄↓","#fff"],["AgNO₃","NaCl","ақ ірімшік тұнба AgCl↓","#fff"],["AgNO₃","Na₂CO₃","ақ тұнба Ag₂CO₃↓","#fff"],["AgNO₃","BaCl₂","ақ тұнба AgCl↓","#fff"],["AgNO₃","Zn","күміс Ag бөлінеді","#c0c0c0"],["AgNO₃","Fe","күміс Ag бөлінеді","#c0c0c0"],["Na₂CO₃","BaCl₂","ақ тұнба BaCO₃↓","#fff"]];
+const RM={};RX.forEach(r=>RM[[r[0],r[1]].sort().join("|")]=r);
+let s24=[],f24={};
+function b24(){$("b24").innerHTML=SB.map((x,i)=>'<button class="btn s'+(s24.includes(i)?' on':'')+'" data-i="'+i+'">'+x+'</button>').join("")}b24();
+$("b24").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;s24.push(+i);
+ if(s24.length<2){b24();return}
+ const a=SB[s24[0]],b=SB[s24[1]],r=RM[[a,b].sort().join("|")];
+ $("o24").innerHTML=(r&&r[3]?'<span style="display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid var(--bd);background:'+r[3]+';vertical-align:middle"></span> ':"")+"<b>"+a+" + "+b+":</b> "+(r?r[2]:"реакция байқалмайды");
+ if(r)f24[r[0]+r[1]]=1;const n=Object.keys(f24).length;$("c24").textContent="Табылған реакция: "+n+" / "+RX.length;if(n>=10)S.lab24=1;s24=[];b24()};
+
+// Problems
+const rnd=a=>a[Math.random()*a.length|0],ri=(a,b,s=1)=>a+s*(Math.random()*((b-a)/s+1)|0);
+const GEN=[[
+ ()=>{const [sb,M]=rnd([["NaCl",58.5],["H₂SO₄",98],["CaCO₃",100],["NaOH",40],["H₂O",18]]),n=rnd([.1,.2,.5,1,2]),m=+(n*M).toFixed(2);return[m+" г "+sb+" зат мөлшері неше моль? (M = "+M+" г/моль)",n,"n = m / M = "+m+" / "+M+" = "+n+" моль"]},
+ ()=>{const n=rnd([.05,.1,.2,.5]),V=rnd([100,250,500]),c=+(n/(V/1000)).toFixed(3);return[n+" моль зат "+V+" мл ерітіндіде. Молярлық концентрация (моль/л)?",c,"C = n / V = "+n+" / "+V/1000+" = "+c]},
+ ()=>{const m=ri(10,40,5),w=ri(90,160,10),r=+(m/(m+w)*100).toFixed(1);return[m+" г тұз "+w+" г суда ерітілді. Массалық үлесі (%)?",r,"ω = m(тұз) / m(ерітінді) · 100 = "+m+" / "+(m+w)+" · 100 = "+r+" %"]},
+ ()=>{const m=rnd([10,20,50]),v=+(m/100*22.4).toFixed(2);return["CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂. "+m+" г CaCO₃-тен қ.ж. қанша литр CO₂ бөлінеді?",v,"n = "+m+" / 100 = "+m/100+" моль; V = n · 22,4 = "+v+" л"]},
+ ()=>{const t=rnd([20,40,50]),p=ri(10,t-2,2),r=+(p/t*100).toFixed(1);return["Теория бойынша "+t+" г өнім алынуы керек, іс жүзінде "+p+" г алынды. Өнім шығымы (%)?",r,"η = "+p+" / "+t+" · 100 = "+r+" %"]},
+ ()=>{const c1=rnd([2,4,6]),c2=rnd([.5,1]),v2=rnd([100,200,250]),v1=+(c2*v2/c1).toFixed(2);return[c1+" М ерітіндіден "+v2+" мл "+c2+" М ерітінді дайындау үшін қанша мл алу керек?",v1,"C₁V₁ = C₂V₂ → V₁ = "+c2+" · "+v2+" / "+c1+" = "+v1+" мл"]}],
+[
+ ()=>{const v=ri(20,30,1),c=+(0.1*v/25).toFixed(4);return["25 мл HCl-ды титрлегенде 0,1 М NaOH-тың "+v+" мл-і жұмсалды. HCl концентрациясы (моль/л)?",c,"C(HCl) = 0,1 · "+v+" / 25 = "+c]},
+ ()=>{const m=ri(100,200,20),dt=ri(3,9,1),q=+(m*4.18*dt/1000).toFixed(2);return["Калориметрдегі "+m+" г су "+dt+" °C-қа қызды (c = 4,18 Дж/г·°C). Бөлінген жылу (кДж)?",q,"Q = m·c·ΔT = "+m+" · 4,18 · "+dt+" / 1000 = "+q+" кДж"]},
+ ()=>{const m=rnd([.12,.24,.48]),v=Math.round(m/24.3*22400);return[m+" г Mg артық HCl-мен әрекеттескенде қ.ж. неше мл H₂ жиналады?",v,"n(Mg) = "+m+" / 24,3 = "+(m/24.3).toFixed(4)+" моль = n(H₂); V = n · 22400 = "+v+" мл"]},
+ ()=>{const m=rnd([18,36,72]),w=rnd([50,100,200]),s=+(m/w*100).toFixed(1);return[w+" г суда "+m+" г тұз ерігенде ерітінді қанықты. Ерігіштік (г / 100 г су)?",s,"s = "+m+" / "+w+" · 100 = "+s]},
+ ()=>{const p=rnd([80,85,90,95]),v=+(10*p/100/100*22.4).toFixed(3);return["10 г техникалық CaCO₃ HCl-мен әрекеттескенде "+v+" л CO₂ (қ.ж.) бөлінді. CaCO₃ тазалығы (%)?",p,"n(CO₂) = "+v+" / 22,4; m(CaCO₃) = n · 100 = "+(v/22.4*100).toFixed(2)+" г; ω = "+(v/22.4*100).toFixed(2)+" / 10 · 100 = "+p+" %"]},
+ ()=>{const c1=rnd([.8,1,1.2]),c2=rnd([.2,.4,.5]),t=rnd([10,20,40]),v=+((c1-c2)/t).toFixed(4);return["Концентрация "+t+" с ішінде "+c1+" моль/л-ден "+c2+" моль/л-ге түсті. Орташа жылдамдық (моль/л·с)?",v,"v = Δc / Δt = ("+c1+" − "+c2+") / "+t+" = "+v]}]];
+let pcat=0,pcur=null,psolv=false;
+function pnew(){pcur=rnd(GEN[pcat])();psolv=false;$("pq").textContent=pcur[0];$("pa").value="";$("pres").textContent="";$("psol").textContent="";$("ptot").textContent="Шешілген: химиялық "+(S.pc||0)+", эксперименттік "+(S.pe||0)}
+$("pcat").onclick=e=>{if(e.target.dataset.c===undefined)return;pcat=+e.target.dataset.c;[...$("pcat").children].forEach((b,i)=>b.className="btn "+(i===pcat?"on":"s"));pnew()};
+$("pn").onclick=pnew;$("phint").onclick=()=>{$("psol").textContent=pcur[2]};
+$("pk").onclick=()=>{const v=+$("pa").value,a=pcur[1],r=$("pres");
+ if($("pa").value!==""&&Math.abs(v-a)<=Math.max(.02*Math.abs(a),.01)){r.className="ok";r.textContent="✅ Дұрыс!";if(!psolv){psolv=true;const k=pcat?"pe":"pc";S[k]=Math.min(20,(+S[k]||0)+1)}}else{r.className="er";r.textContent="❌ Қайта есептеңіз. «Шешу жолы» көмектеседі."}
+ $("ptot").textContent="Шешілген: химиялық "+(S.pc||0)+", эксперименттік "+(S.pe||0)};
+pnew();
+
+// Reactions
+const BL=[[["H₂","O₂"],["H₂O"],[2,1,2]],[["Mg","O₂"],["MgO"],[2,1,2]],[["Na","Cl₂"],["NaCl"],[2,1,2]],[["Al","O₂"],["Al₂O₃"],[4,3,2]],[["CH₄","O₂"],["CO₂","H₂O"],[1,2,1,2]],[["Fe","Cl₂"],["FeCl₃"],[2,3,2]],[["KClO₃"],["KCl","O₂"],[2,2,3]],[["H₂","N₂"],["NH₃"],[3,1,2]],[["Zn","HCl"],["ZnCl₂","H₂"],[1,2,1,1]],[["C₂H₅OH","O₂"],["CO₂","H₂O"],[1,3,2,3]],[["Fe₂O₃","H₂"],["Fe","H₂O"],[1,3,2,3]],[["CaCO₃"],["CaO","CO₂"],[1,1,1]],[["Al","HCl"],["AlCl₃","H₂"],[2,6,2,3]]];
+let bcur=null,bset={};
+function rtot(){$("rtot").textContent="Теңестірілген: "+(S.rb||0)+" / 13 · Дұрыс түр анықтау: "+(S.rt||0)+" / 20"}
+function bnew(){bcur=rnd(BL);let k=0;const t=f=>'<input type="number" min="1" data-k="'+(k++)+'" style="width:56px;display:inline-block"> '+f;$("bq").innerHTML=bcur[0].map(t).join(" + ")+" → "+bcur[1].map(t).join(" + ");$("br").textContent=""}
+$("bn").onclick=bnew;
+$("bk").onclick=()=>{const v=[...$("bq").querySelectorAll("input")].map(i=>+i.value||0),r=$("br");
+ if(v.every((x,i)=>x===bcur[2][i])){r.className="ok";r.textContent="✅ Теңестірілді!";const key=bcur[0].join("+");if(!bset[key]){bset[key]=1;S.rb=Math.min(13,(+S.rb||0)+1)}}else{r.className="er";r.textContent="❌ Әр элемент атомдарының саны екі жақта бірдей болуы керек."}rtot()};
+const TY=[["2H₂ + O₂ → 2H₂O","қосылу"],["CaCO₃ → CaO + CO₂","ыдырау"],["Zn + 2HCl → ZnCl₂ + H₂","орын басу"],["NaOH + HCl → NaCl + H₂O","алмасу"],["2Na + Cl₂ → 2NaCl","қосылу"],["2H₂O₂ → 2H₂O + O₂","ыдырау"],["Fe + CuSO₄ → FeSO₄ + Cu","орын басу"],["AgNO₃ + NaCl → AgCl + NaNO₃","алмасу"],["CuO + H₂ → Cu + H₂O","орын басу"],["CaO + H₂O → Ca(OH)₂","қосылу"]];
+let tcu=null;
+function tnew(){tcu=rnd(TY);$("tq").textContent=tcu[0];$("tr").textContent=""}
+$("tb").innerHTML=["қосылу","ыдырау","орын басу","алмасу"].map(x=>'<button class="btn s">'+x+'</button>').join("");
+$("tb").onclick=e=>{if(e.target.tagName!=="BUTTON")return;const r=$("tr");
+ if(e.target.textContent===tcu[1]){S.rt=Math.min(20,(+S.rt||0)+1);tnew();r.className="ok";r.textContent="✅ Дұрыс! Келесі реакция:"}else{r.className="er";r.textContent="❌ Қате, қайта ойланыңыз."}rtot()};
+bnew();tnew();rtot();
+
+// Games
+const EP=[["H","Сутек"],["O","Оттегі"],["Na","Натрий"],["Fe","Темір"],["Au","Алтын"],["Cu","Мыс"],["Ag","Күміс"],["C","Көміртек"]];
+const BS=[["H₂O – су формуласы",1],["NaCl – көмірқышқыл газы",0],["Темірдің символы – Fe",1],["pH 7 – қышқыл орта",0],["Оттегінің символы – O",1],["CO₂ – парниктік газ",1],["Алтынның символы – Ag",0],["Метанның формуласы – CH₄",1],["Қ.ж. су 100 °C-та қайнайды",1],["Натрий – галоген",0],["Қышқыл лакмусты көк етеді",0],["Алмаз бен графит – көміртектің аллотроптары",1],["Хлор – сары-жасыл газ",1],["NaOH – қышқыл",0],["Электрон теріс зарядталған",1],["Мыстың символы – Mg",0]];
+const WD=[["ЭЛЕКТРОН","Теріс зарядты бөлшек"],["ПРОТОН","Ядродағы оң зарядты бөлшек"],["МОЛЕКУЛА","Заттың қасиетін сақтайтын ең кішкентай бөлшек"],["КАТАЛИЗАТОР","Реакцияны жылдамдататын зат"],["ИНДИКАТОР","Ортаны түсімен көрсететін зат"],["ТИТРЛЕУ","Концентрацияны анықтау әдісі"],["ЕРІТІНДІ","Еріген зат пен еріткіштің қоспасы"],["ТОТЫҒУ","Электрон беру процесі"],["РЕАКЦИЯ","Заттардың басқа заттарға айналуы"],["ЭЛЕМЕНТ","Атомдардың бір түрі"]];
+let gcur=0,mem=null,bl=null,wcur=null;
+function grender(){if(bl&&bl.h)clearInterval(bl.h);[...$("gtab").children].forEach((b,i)=>b.className="btn "+(i===gcur?"on":"s"));gcur===0?gmem():gcur===1?gblitz():gscr()}
+$("gtab").onclick=e=>{if(e.target.dataset.g!==undefined){gcur=+e.target.dataset.g;grender()}};
+function gmem(){const cards=[];EP.forEach((p,i)=>{cards.push({k:i,t:p[0]},{k:i,t:p[1]})});cards.sort(()=>Math.random()-.5);mem={c:cards,open:[],done:0,mv:0,lock:false};
+ $("gbox").innerHTML='<h3>Элемент таңбасы мен атын жұптаңыз</h3><div id="mg" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+cards.map((c,i)=>'<button class="tile" data-i="'+i+'" style="font-size:1rem;text-align:center;min-height:64px;padding:8px"></button>').join("")+'</div><p id="mi2" class="mu">Қадам: 0 · Табылды: 0 / 8</p><button class="btn s" id="mre">Қайта бастау</button>';
+ $("mre").onclick=gmem;
+ $("mg").onclick=e=>{const b=e.target.closest("[data-i]");if(!b||mem.lock)return;const i=+b.dataset.i,c=mem.c[i];if(c.f||mem.open.includes(i))return;b.textContent=c.t;mem.open.push(i);
+  if(mem.open.length===2){mem.mv++;const [a,d]=mem.open;
+   if(mem.c[a].k===mem.c[d].k){mem.c[a].f=mem.c[d].f=1;mem.done++;mem.open=[];$("mi2").textContent="Қадам: "+mem.mv+" · Табылды: "+mem.done+" / 8";if(mem.done===8){$("mi2").textContent="🎉 Жеңіс! "+mem.mv+" қадам";S.g1=1}}
+   else{mem.lock=true;setTimeout(()=>{mem.open.forEach(j=>{$("mg").children[j].textContent=""});mem.open=[];mem.lock=false;$("mi2").textContent="Қадам: "+mem.mv+" · Табылды: "+mem.done+" / 8"},800)}}}}
+function gblitz(){bl={t:60,s:0,i:0,run:false};
+ $("gbox").innerHTML='<h3>Блиц: 60 секундта дұрыс / бұрыс</h3><p class="big" id="bs">0</p><p>Уақыт: <b id="bt">60</b> с</p><p id="bq2" style="font-size:1.15rem;min-height:3em"></p><button class="btn" id="byes">✅ Дұрыс</button> <button class="btn" id="bno">❌ Бұрыс</button> <button class="btn s" id="bgo">▶ Бастау</button><p id="bm" class="mu">Ең жақсы нәтиже: '+(S.g2||0)+'</p>';
+ const nx=()=>{bl.i=Math.random()*BS.length|0;$("bq2").textContent=BS[bl.i][0]},ans=v=>{if(!bl.run)return;if(BS[bl.i][1]===v)bl.s++;else bl.s=Math.max(0,bl.s-1);$("bs").textContent=bl.s;nx()};
+ $("byes").onclick=()=>ans(1);$("bno").onclick=()=>ans(0);
+ $("bgo").onclick=()=>{clearInterval(bl.h);bl.t=60;bl.s=0;bl.run=true;$("bs").textContent=0;$("bt").textContent=60;nx();bl.h=setInterval(()=>{bl.t--;$("bt").textContent=bl.t;if(bl.t<=0){clearInterval(bl.h);bl.run=false;if(bl.s>(S.g2||0))S.g2=bl.s;$("bm").textContent="⏰ Аяқталды! Нәтиже: "+bl.s+" · Ең жақсы: "+(S.g2||0)}},1000)}}
+function gscr(){wcur=rnd(WD);let l=wcur[0].split("");do{l.sort(()=>Math.random()-.5)}while(l.join("")===wcur[0]);
+ $("gbox").innerHTML='<h3>Әріптерден сөз құраңыз</h3><p class="big" style="letter-spacing:6px">'+l.join(" ")+'</p><p class="mu">Анықтама: '+wcur[1]+'</p><input type="text" id="wi" style="width:220px;text-transform:uppercase"> <button class="btn" id="wk">Тексеру</button> <button class="btn s" id="wn">Басқа сөз →</button><p id="wr"></p><p class="mu">Шешілген сөздер: '+(S.g3||0)+' / 10</p>';
+ $("wn").onclick=gscr;$("wk").onclick=()=>{const r=$("wr");if($("wi").value.trim().toUpperCase()===wcur[0]){r.className="ok";r.textContent="✅ Дұрыс!";S.g3=Math.min(10,(+S.g3||0)+1)}else{r.className="er";r.textContent="❌ Қайта көріңіз."}}}
+grender();
+
+// 3D
+const MOL={
+ h2o:{n:"Су",f:"H₂O",g:"Бұрыштық",a:"104,5°",h:"sp³ (2 бос жұп)",p:"Полярлы",c:1.1,z:5,at:[["O",0,0,0],["H",.757,.586,0],["H",-.757,.586,0]]},
+ co2:{n:"Көміртек диоксиді",f:"CO₂",g:"Сызықты",a:"180°",h:"sp",p:"Полярсыз",c:1.3,z:6,at:[["C",0,0,0],["O",1.16,0,0],["O",-1.16,0,0]]},
+ ch4:{n:"Метан",f:"CH₄",g:"Тетраэдр",a:"109,5°",h:"sp³",p:"Полярсыз",c:1.2,z:5,at:[["C",0,0,0],["H",.63,.63,.63],["H",.63,-.63,-.63],["H",-.63,.63,-.63],["H",-.63,-.63,.63]]},
+ nh3:{n:"Аммиак",f:"NH₃",g:"Үшбұрышты пирамида",a:"107°",h:"sp³ (1 бос жұп)",p:"Полярлы",c:1.1,z:5,at:[["N",0,.37,0],["H",.94,0,0],["H",-.47,0,.81],["H",-.47,0,-.81]]},
+ c6h6:{n:"Бензол",f:"C₆H₆",g:"Жазық алты бұрыш",a:"120°",h:"sp², делокализацияланған π-байланыс",p:"Полярсыз",c:1.5,z:8,at:[]},
+ nacl:{n:"Натрий хлориді (кристалл)",f:"NaCl",g:"Куб торы",a:"90°",h:"Иондық байланыс",p:"Иондық кристалл",c:1.7,z:9,at:[]}};
+for(let i=0;i<6;i++){const t=i*Math.PI/3;MOL.c6h6.at.push(["C",1.4*Math.cos(t),0,1.4*Math.sin(t)]);MOL.c6h6.at.push(["H",2.48*Math.cos(t),0,2.48*Math.sin(t)])}
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)MOL.nacl.at.push([(x+y+z)%2?"Cl":"Na",x*1.6,y*1.6,z*1.6]);
+const A=(n,f,g,a,h,p,c,z,at)=>({n,f,g,a,h,p,c,z,at});
+Object.assign(MOL,{
+ o2:A("Оттегі","O₂","Сызықты (екі атомды)","—","Қос байланыс (σ+π)","Полярсыз",1.4,5,[["O",.6,0,0],["O",-.6,0,0]]),
+ n2:A("Азот","N₂","Сызықты (екі атомды)","—","Үштік байланыс (σ+2π)","Полярсыз",1.3,5,[["N",.55,0,0],["N",-.55,0,0]]),
+ hcl:A("Хлорсутек","HCl","Сызықты (екі атомды)","—","Полярлы коваленттік","Полярлы",1.6,5,[["H",-.64,0,0],["Cl",.64,0,0]]),
+ c2h4:A("Этилен","C₂H₄","Жазық","~120°","sp², C=C қос байланыс","Полярсыз",1.4,6,[["C",.67,0,0],["C",-.67,0,0],["H",1.24,.92,0],["H",1.24,-.92,0],["H",-1.24,.92,0],["H",-1.24,-.92,0]]),
+ c2h2:A("Ацетилен","C₂H₂","Сызықты","180°","sp, C≡C үштік байланыс","Полярсыз",1.3,7,[["C",.6,0,0],["C",-.6,0,0],["H",1.66,0,0],["H",-1.66,0,0]]),
+ etoh:A("Этанол","C₂H₅OH","Тетраэдрлік орталықтар","~109,5°","sp³","Полярлы",1.6,8,[["C",0,0,0],["C",1.52,0,0],["H",-.36,1.02,0],["H",-.36,-.51,.89],["H",-.36,-.51,-.89],["H",1.88,-.51,.89],["H",1.88,-.51,-.89],["O",2,1.35,0],["H",2.95,1.48,0]]),
+ so2:A("Күкірт диоксиді","SO₂","Бұрыштық","119°","sp²","Полярлы",1.6,6,[["S",0,0,0],["O",1.24,-.71,0],["O",-1.24,-.71,0]]),
+ bf3:A("Бор фториді","BF₃","Үшбұрышты жазық","120°","sp²","Полярсыз",1.5,6,[["B",0,0,0],["F",1.31,0,0],["F",-.655,0,1.134],["F",-.655,0,-1.134]]),
+ sf6:A("Күкірт гексафториді","SF₆","Октаэдр","90°","sp³d²","Полярсыз",1.7,7,[["S",0,0,0],["F",1.56,0,0],["F",-1.56,0,0],["F",0,1.56,0],["F",0,-1.56,0],["F",0,0,1.56],["F",0,0,-1.56]])});
+Object.values(MOL).forEach(m=>{const n=m.at.length,c=[1,2,3].map(i=>m.at.reduce((u,a)=>u+a[i],0)/n);m.at.forEach(a=>{a[1]-=c[0];a[2]-=c[1];a[3]-=c[2]})});
+function opts(k){return Object.keys(MOL).filter(x=>x!==k).sort(()=>Math.random()-.5).slice(0,3).concat(k).sort(()=>Math.random()-.5)}
+const COL={H:0xf5f5f5,O:0xe53935,C:0x424242,N:0x3f51b5,Na:0x8e44ad,Cl:0x2ecc71,S:0xf1c40f,B:0xffb5b5,F:0x90e050},RAD={H:.32,O:.5,C:.48,N:.48,Na:.55,Cl:.65,S:.6,B:.45,F:.4};
+let R,Sc,Cam,G,cur="h2o",full=false,drag=false,auto=true,qm=false,inited=false,lx=0,ly=0;
+$("mb").innerHTML=Object.keys(MOL).map(k=>'<button class="btn s" data-k="'+k+'">'+MOL[k].f+'</button>').join("");
+$("mb").onclick=e=>{const k=e.target.dataset.k;if(k){qm=false;cur=k;build();info()}};
+function initMol(){if(inited){resize();return}
+ const box=$("cv");try{R=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){box.textContent="WebGL қолдау көрсетілмейді";return}
+ Sc=new THREE.Scene();Cam=new THREE.PerspectiveCamera(45,1,.1,100);
+ Sc.add(new THREE.AmbientLight(0xffffff,.65));const L=new THREE.DirectionalLight(0xffffff,.9);L.position.set(5,6,8);Sc.add(L);
+ R.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(R.domElement);const c=R.domElement;c.style.touchAction="none";
+ c.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)};
+ c.onpointerup=()=>drag=false;
+ c.onpointermove=e=>{if(!drag)return;G.rotation.y+=(e.clientX-lx)*.01;G.rotation.x+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY};
+ addEventListener("resize",resize);inited=true;resize();build();info();(function loop(){requestAnimationFrame(loop);if(auto&&!drag&&G)G.rotation.y+=.008;R.render(Sc,Cam)})()}
+function resize(){const b=$("cv"),w=b.clientWidth||300,h=360;R.setSize(w,h);Cam.aspect=w/h;Cam.updateProjectionMatrix()}
+function build(){if(!inited)return;if(G)Sc.remove(G);G=new THREE.Group();const m=MOL[cur];Cam.position.set(0,0,m.z);
+ m.at.forEach(a=>{const s=new THREE.Mesh(new THREE.SphereGeometry(RAD[a[0]]*(full?2.2:.8),32,24),new THREE.MeshPhongMaterial({color:COL[a[0]],shininess:70}));s.position.set(a[1],a[2],a[3]);G.add(s)});
+ if(!full)for(let i=0;i<m.at.length;i++)for(let j=i+1;j<m.at.length;j++){const A=new THREE.Vector3(m.at[i][1],m.at[i][2],m.at[i][3]),B=new THREE.Vector3(m.at[j][1],m.at[j][2],m.at[j][3]),d=A.distanceTo(B);
+  if(d<m.c){const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,d,12),new THREE.MeshPhongMaterial({color:0x9aa7a3}));c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());G.add(c)}}
+ G.rotation.set(.3,0,0);Sc.add(G)}
+function info(){const m=MOL[cur];$("mi").innerHTML="<h3>"+m.n+" – "+m.f+"</h3><div class='mu'>Геометриясы: <b>"+m.g+"</b> · Бұрыш: <b>"+m.a+"</b> · Гибридтену/байланыс: <b>"+m.h+"</b> · <b>"+m.p+"</b></div>"}
+$("tg").onclick=()=>{full=!full;$("tg").textContent=full?"Шар-таяқша модель":"Көлемді модель";build()};
+$("ar").onclick=()=>{auto=!auto;$("ar").textContent=auto?"⏸ Айналуды тоқтату":"▶ Айналдыру"};
+$("my").onclick=()=>{const ks=Object.keys(MOL);qm=true;cur=ks[Math.random()*ks.length|0];build();
+ $("mi").innerHTML="<h3>Бұл қандай зат?</h3><p class='mu'>Айналдырып, геометриясын қараңыз.</p><div style='display:flex;flex-wrap:wrap;gap:6px'>"+opts(cur).map(k=>"<button class='btn s' data-a='"+k+"'>"+MOL[k].n+"</button>").join("")+"</div><p id='mr'></p>"};
+$("mi").onclick=e=>{const a=e.target.dataset.a;if(!a||!qm)return;const r=$("mr");
+ if(a===cur){S.mol++;r.className="ok";r.textContent="✅ Дұрыс! "+MOL[cur].f+" – "+MOL[cur].g+", "+MOL[cur].a}else{r.className="er";r.textContent="❌ Қайта көріңіз. Кеңес: атомдар санын және бұрышты санаңыз."}};
+
+// Quiz
+const Q=[["Күшті қышқыл мен күшті негіз бейтараптанғанда эквивалентті нүктедегі pH:",["3","7","10"],1],
+["Фенолфталеин сілтілік ортада қандай түс береді?",["Қызғылт","Сары","Түссіз"],0],
+["HCl + NaOH → ? өнімдері:",["NaCl + H₂O","NaClO + H₂","Na₂O + HCl"],0],
+["Титрлеуде қолданылатын өлшеуіш құрал:",["Мензурка","Бюретка","Термометр"],1],
+["Зерттеу жобасының бірінші кезеңі:",["Қорытынды","Мәселені анықтау","Қорғау"],1],
+["Қайсысы қышқылдан сутегін ығыстырады?",["Cu","Zn","Ag"],1],
+["Натрий иондарының жалын түсі:",["Сары","Жасыл","Күлгін"],0],
+["Температура көтерілгенде реакция жылдамдығы:",["Артады","Кемиді","Өзгермейді"],0],
+["Метандағы көміртек атомының гибридтенуі:",["sp","sp²","sp³"],2],
+["Cu²⁺ иондары жалынды қандай түске бояйды?",["Жасыл","Қызыл","Сары"],0],
+["Электролизде катодта қандай процесс жүреді?",["Тотығу","Тотықсыздану","Бейтараптану"],1],
+["CuCl₂ ерітіндісін электролиздегенде анодта бөлінеді:",["Cu","Cl₂","O₂"],1],
+["Әк суын лайлататын газ:",["O₂","CO₂","H₂"],1],
+["Жанып тұрған шырпы «қытырлап» жанса, газ:",["H₂","N₂","CO₂"],0],
+["Температура көтерілгенде KNO₃ ерігіштігі:",["Артады","Кемиді","Өзгермейді"],0],
+["Қаныққан ерітіндіге тағы тұз қосылса:",["Ериді","Тұнбаға түседі","Түсі өзгереді"],1],
+["pH = 3 орта:",["Қышқыл","Бейтарап","Сілтілік"],0],
+["Қайсысы CuSO₄ ерітіндісінен мысты ығыстырады?",["Ag","Zn","Au"],1],
+["Бензол молекуласындағы көміртектің гибридтенуі:",["sp³","sp²","sp"],1],
+["Су молекуласындағы H–O–H бұрышы шамамен:",["180°","120°","104,5°"],2]];
+$("quiz").innerHTML=Q.map((q,i)=>'<div class="q"><b>'+(i+1)+'. '+q[0]+'</b>'+q[1].map((o,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'"> '+o+'</label>').join("")+'<div id="r'+i+'"></div></div>').join("");
+$("sub").onclick=()=>{let s=0;Q.forEach((q,i)=>{const c=document.querySelector('input[name=q'+i+']:checked'),r=$("r"+i);
+ if(c&&+c.value===q[2]){s++;r.className="ok";r.textContent="✅ Дұрыс"}else{r.className="er";r.textContent="❌ Дұрыс жауап: "+q[1][q[2]]}});
+ S.test=s;$("score").textContent=s+" / "+Q.length};
+
+// Project
+const P=[["Мәселе","Қандай мәселені зерттейсіз?"],["Гипотеза","Не болады деп ойлайсыз және неге?"],["Эксперимент","Қандай көлемдер, pH, бақылаулар?"],["Қорытынды","Гипотеза расталды ма? Дәлел."]];
+let D={};try{D=JSON.parse(localStorage.getItem("chemproj")||"{}")}catch(e){}
+$("pf").innerHTML=P.map((p,i)=>'<h3>'+(i+1)+'. '+p[0]+'</h3><textarea rows="3" data-i="'+i+'" placeholder="'+p[1]+'"></textarea>').join("");
+document.querySelectorAll("#pf textarea").forEach(t=>{t.value=D[t.dataset.i]||"";t.oninput=()=>{D[t.dataset.i]=t.value;try{localStorage.setItem("chemproj",JSON.stringify(D))}catch(e){}prog()}});
+function prog(){const n=P.filter((_,i)=>(D[i]||"").trim().length>10).length;S.proj=n;$("pb").style.width=n/P.length*100+"%";$("pt").textContent="Орындалды: "+n+" / "+P.length+" кезең"}
+prog();
+$("cp").onclick=async()=>{const t=P.map((p,i)=>p[0]+": "+(D[i]||"")).join("\n\n");try{await navigator.clipboard.writeText(t);$("cpm").textContent="Көшірілді ✓"}catch(e){$("cpm").textContent="Мәтінді қолмен таңдап көшіріңіз"}};
+$("cl").onclick=()=>{D={};try{localStorage.removeItem("chemproj")}catch(e){}document.querySelectorAll("#pf textarea").forEach(t=>t.value="");prog()};
+
+// AI
+let SM=null,hist=[];
+const SYS="Сен – мектеп оқушыларына арналған ChemLab AI химия көмекшісісің. Қазақ тілінде, достық үнмен, қысқа (6–8 сөйлем) жауап бер. Есеп пен тапсырманың жауабын тікелей айтпа: алдымен кеңес бер және бағыттаушы сұрақ қой. Зерттеу жобасына көмектескенде гипотеза, тәжірибе жоспары, қорытынды сапасына пікір бер. Тек химия мен ғылыми зерттеу тақырыбында сөйлес.";
+(async()=>{try{if(window.claude)SM=await window.claude.use("sample")}catch(e){}
+ $("aiw").textContent=SM?"":"ЖИ көмекші бұл нұсқада қосылмаған."})();
+$("chips").innerHTML=["pH дегеніміз не?","Эквивалентті нүктені қалай табамын?","Зерттеу жобасына тақырып ұсын","Неге Mg Cu-ды ығыстырады?"].map(t=>'<button class="btn s">'+t+'</button>').join("");
+$("chips").onclick=e=>{if(e.target.tagName==="BUTTON")send(e.target.textContent)};
+function addMsg(c,t){const d=document.createElement("div");d.className="msg "+c;d.textContent=t;$("chat").appendChild(d);$("chat").scrollTop=1e5;return d}
+async function send(t){t=(t||"").trim();if(!t)return;if(!SM){addMsg("a","ЖИ қазір қолжетімсіз.");return}
+ addMsg("u",t);hist.push({role:"user",content:t});const el=addMsg("a","...");
+ const k=Math.min(hist.length,7),m=hist.slice(-k).map(x=>({role:x.role,content:x.content}));m[0].content=(PER[$("per").value]||SYS)+"\n\nОқушы: "+m[0].content;
+ try{const r=await SM(m,{cache:false,modelTier:"quick",onText:({text})=>{el.textContent=text;$("chat").scrollTop=1e5}});el.textContent=r.text;hist.push({role:"assistant",content:r.text})}
+ catch(e){el.textContent=e&&e.code==="rate_limited"?"Сұраныс көп, сәл күтіңіз.":"ЖИ жауап бере алмады.";hist.pop()}}
+$("asend").onclick=()=>{const v=$("ain").value;$("ain").value="";send(v)};
+$("ain").onkeydown=e=>{if(e.key==="Enter")$("asend").click()};
+$("fab").onclick=()=>go("ai");
+$("ax").onclick=()=>{if(qm)return;const m=MOL[cur];go("ai");send("Мына молекуланы түсіндір: "+m.n+" ("+m.f+"), геометриясы – "+m.g+", бұрышы – "+m.a+". Неге осындай пішін?")};
+$("aib").onclick=async()=>{const r=$("air");r.style.display="block";if(!SM){r.textContent="ЖИ қазір қолжетімсіз.";return}
+ const t=P.map((p,i)=>p[0]+": "+(D[i]||"—")).join("\n");r.textContent="...";
+ try{const x=await SM(SYS+"\n\nОқушының зерттеу жобасы:\n"+t+"\n\nБер: 1) күшті жақтары, 2) жақсартуға болатын 2 жер, 3) келесі қадам. Дайын жауап жазба, бағыттаушы сұрақ қой.",{cache:false,modelTier:"quick",onText:({text})=>{r.textContent=text}});r.textContent=x.text}catch(e){r.textContent="ЖИ жауап бере алмады."}};
+
+// ===== Pack =====
+const PN="Қазақша, 5–7 сөйлем, сол ғалымның үнімен (рөлдік ойын), бірақ химиялық фактілер дәл болсын. Тапсырма жауабын тікелей айтпа, соңында оқушыға бір сұрақ қой. Тек химия тақырыбында. ";
+const PER={mend:"Сен Д.И. Менделеевсің, периодтық заңның авторы. "+PN,but:"Сен А.М. Бутлеровсің, органикалық заттардың құрылыс теориясының авторы. "+PN,cur:"Сен Мария Кюрисің, радиоактивтілікті зерттеген ғалым. "+PN,pau:"Сен Линус Полингсің, химиялық байланыс табиғатын зерттеген ғалым. "+PN};
+$("phf").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(!SM){addMsg("a","ЖИ қазір қолжетімсіз.");return}
+ let ok=false;try{ok=(await SM.limits()).images}catch(x){}
+ if(!ok){addMsg("a","Бұл режимде фото талдау қолжетімсіз.");return}
+ addMsg("u","📷 "+f.name);const el=addMsg("a","...");
+ try{const r=await SM(SYS+"\n\nФотода химиялық тәжірибе (пробирка, колба немесе индикатор). Қазақша жауап бер: 1) не көрінеді, 2) индикатор түсі бойынша шамамен pH және орта, 3) қауіпсіздік кеңесі. Сенімсіз болсаң, ашық айт.",{images:[f],cache:false,modelTier:"quick",onText:({text})=>{el.textContent=text}});el.textContent=r.text}catch(x){el.textContent="Фотоны талдау мүмкін болмады."}};
+$("rub").onclick=async()=>{const r=$("air");r.style.display="block";if(!SM){r.textContent="ЖИ қазір қолжетімсіз.";return}
+ const t=P.map((p,i)=>p[0]+": "+(D[i]||"—")).join("\n");r.textContent="...";
+ try{const x=await SM.json(SYS+"\n\nЖоба:\n"+t+'\n\nМына 5 критерийді 1–4 шкаласымен бағала (1 – әлсіз, 4 – өте жақсы): мәселе қою, гипотеза, тәжірибе жоспары, деректерді талдау, қорытынды. Бос бөлім = 1. Тек JSON қайтар: {"c":[n,n,n,n,n],"s":"2 сөйлемдік қазақша түсініктеме"}',{cache:false,modelTier:"quick"});
+ S.rub=(x.c||[]).slice(0,5).map(v=>Math.max(1,Math.min(4,Math.round(+v||1))));while(S.rub.length<5)S.rub.push(1);r.textContent=String(x.s||"");$("rad").innerHTML=radar(S.rub)}catch(e){r.textContent="Бағалау мүмкін болмады."}};
+if(S.rub.some(v=>v>0))$("rad").innerHTML=radar(S.rub);
+
+// Live DB
+let DB=null,UID=null,last="",tun=null,ISTE=false;
+(async()=>{const C=window.claude;let te=H0==="teacher";
+ if(C){try{const u=await C.use("user");if(u){try{const me=await u.me();UID=me.id;te=te||me.isOwner||me.canEdit}catch(e){try{UID=await u.id()}catch(x){}try{te=te||await u.canEdit()}catch(x){}}}}catch(e){}
+  try{DB=await C.use("db");last=""}catch(e){}}
+ if(te){ISTE=true;$("gteach").style.display="";const b=$("nav").querySelector("[data-t=teacher]");if(b)b.style.display=""}})();
+function saveLocal(){try{localStorage.setItem("chemS_"+(SID||"g"),JSON.stringify(S));localStorage.setItem("chemCur",JSON.stringify({sid:SID,name:NAME}))}catch(e){}}
+function pushDb(){const k=SID||UID;if(DB&&k&&NAME){try{DB.doc("results/"+k).set({name:NAME,xp:xpOf(S),S:S,t:Date.now()}).catch(()=>{})}catch(e){}}}
+setInterval(()=>{const j=JSON.stringify(S)+NAME+SID;if(j!==last){last=j;saveLocal();pushDb()}},2000);
+
+// Results
+const DQ=[0,1,5,6,7,8];
+function dg(m){$("dgq").innerHTML=DQ.map((qi,i)=>'<div class="q"><b>'+(i+1)+'. '+Q[qi][0]+'</b>'+Q[qi][1].map((o,j)=>'<label><input type="radio" name="d'+i+'" value="'+j+'"> '+o+'</label>').join("")+'</div>').join("")+'<button class="btn" id="dgs">Аяқтау</button>';
+ $("dgs").onclick=()=>{let n=0;DQ.forEach((qi,i)=>{const c=document.querySelector("input[name=d"+i+"]:checked");if(c&&+c.value===Q[qi][2])n++});const pc=Math.round(n/DQ.length*100);if(m==="pre")S.pre=pc;else S.post=pc;$("dgq").innerHTML='<p class="big">'+pc+'%</p>';resView()}}
+$("dpre").onclick=()=>dg("pre");$("dpost").onclick=()=>dg("post");
+function resView(){const x=xpOf(S),i=lvOf(x),nx=LV[i+1],pc=nx?Math.round((x-LV[i][0])/(nx[0]-LV[i][0])*100):100;
+ const B=[["🧪","Титратор",S.lab1],["🌈","pH сарапшысы",S.lab2>=5],["⚙️","Металлург",S.lab3],["🔥","Жалын шебері",S.lab4],["⏱️","Кинетик",S.lab5],["🧬","3D шебері",S.mol>=3],["🧮","Есепші",(S.pc||0)+(S.pe||0)>=10],["🔐","Қашқын",S.quest],["⚛️","Реакция көрушісі",S.react],["📈","Өсім",S.pre>=0&&S.post>S.pre],["⚡","Электролизер",S.lab6],["💨","Газ детективі",S.lab7],["🧂","Ерігіштік шебері",S.lab8],["🥼","Зертхана шебері",labsOf(S)>=10],["🎯","Тапсырма шебері",Object.keys(S.tk||{}).length>=20],["🎮","Ойыншы",!!S.g1||(S.g3||0)>=3]];
+ $("rv2").innerHTML='<h3>Сәлем, '+esc(NAME||"қонақ")+'! <button class="btn s" id="chn">Шығу</button></h3>'
+ +'<p class="big">'+x+' XP · '+LV[i][1]+'</p><div class="bar"><i style="width:'+pc+'%"></i></div><p class="mu">'+(nx?"Келесі деңгей: "+nx[1]+" ("+nx[0]+" XP)":"Ең жоғары деңгей!")+'</p><div>'+B.map(b=>'<span class="pill'+(b[2]?'':' off')+'">'+b[0]+' '+b[1]+'</span>').join("")+'</div>';
+ $("chn").onclick=logout;
+ $("dbs").textContent=DB&&UID?"📡 Тірі рейтинг қосулы":"Рейтинг режимі қолжетімсіз: нәтиже тек осы құрылғыда сақталады.";
+ $("gr").innerHTML=growth(S.pre,S.post,"Кіріс","Қорытынды");$("rd").innerHTML=radar(S.rub)}
+$("cb").onclick=()=>{const c=$("cert"),x=c.getContext("2d"),v=xpOf(S);c.style.display="block";
+ const g=x.createLinearGradient(0,0,1000,700);g.addColorStop(0,"#0b3d3a");g.addColorStop(.55,"#0f9d78");g.addColorStop(1,"#6a4cff");x.fillStyle=g;x.fillRect(0,0,1000,700);
+ x.fillStyle="#fff";x.fillRect(30,30,940,640);x.strokeStyle="#0f9d78";x.lineWidth=6;x.strokeRect(50,50,900,600);x.textAlign="center";
+ x.fillStyle="#0b3d3a";x.font="800 26px Nunito,sans-serif";x.fillText("ChemLab AI",500,120);
+ x.font="800 54px Nunito,sans-serif";x.fillStyle="#0f9d78";x.fillText("СЕРТИФИКАТ",500,200);
+ x.fillStyle="#333";x.font="24px Nunito,sans-serif";x.fillText("Жобалық-зерттеу құзыреттілігін дамытқаны үшін",500,260);
+ x.fillStyle="#0b3d3a";x.font="800 52px Nunito,sans-serif";x.fillText(NAME||"Оқушы",500,350);
+ x.fillStyle="#333";x.font="26px Nunito,sans-serif";x.fillText("Деңгейі: "+LV[lvOf(v)][1]+" · "+v+" XP",500,420);
+ x.font="22px Nunito,sans-serif";x.fillText("Зертханалар: "+labsOf(S)+" / 24 · Диагностика: "+(S.pre>=0?S.pre+"%":"—")+" → "+(S.post>=0?S.post+"%":"—"),500,470);
+ x.font="80px serif";x.fillText("⚗️",500,585);x.font="18px Nunito,sans-serif";x.fillText(new Date().toLocaleDateString("kk-KZ"),500,630);
+ c.toBlob(async b=>{try{const d=window.claude&&await window.claude.use("downloads");if(d){await d.save({filename:"chemlab-certificate.png",data:b});return}}catch(e){}$("dbs").textContent="Суретті ұзақ басып (немесе оң жақ батырмамен) сақтаңыз."},"image/png")};
+
+// Teacher
+let LASTA=[],IMP=[],rl=false;
+function tview(){if(!rl){rl=true;rload()}if(!$("tqr").firstChild){try{new QRCode($("tqr"),{text:$("url").value.split("#")[0],width:130,height:130})}catch(e){}}
+ if(!DB){$("tl").textContent="Деректер базасы қолжетімсіз.";return}if(tun)return;
+ tun=DB.collection("results").onSnapshot(sn=>renderT(sn.docs.map(d=>d.data()).filter(Boolean)),()=>{$("tl").textContent="Деректер жүктелмеді."})}
+function renderT(a){LASTA=a;a=a.concat(IMP).map(d=>({n:String(d.name||"?").slice(0,24),x:+d.xp||0,s:d.S||{}})).sort((p,q)=>q.x-p.x);const n=a.length||1,pa=a.filter(d=>d.s.pre>=0),pb=a.filter(d=>d.s.post>=0),m=(l,k)=>l.length?Math.round(l.reduce((u,d)=>u+d.s[k],0)/l.length):-1;
+ $("tst").innerHTML='<div class="grid"><div><div class="big">'+a.length+'</div><span class="mu">оқушы қосылды</span></div><div><div class="big">'+Math.round(a.reduce((u,d)=>u+d.x,0)/n)+'</div><span class="mu">орташа XP</span></div><div><div class="big">'+(Math.round(a.reduce((u,d)=>u+labsOf(d.s),0)/n*10)/10)+'</div><span class="mu">орташа зертхана / 24</span></div></div><br>'+growth(m(pa,"pre"),m(pb,"post"),"Кіріс (орт.)","Қорытынды (орт.)");
+ $("tl").innerHTML=a.slice(0,10).map((d,i)=>'<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg);margin:4px 0"><span>'+(["🥇","🥈","🥉"][i]||(i+1)+".")+" "+esc(d.n)+' <span class="mu">'+LV[lvOf(d.x)][1]+'</span></span><b>'+d.x+' XP</b></div>').join("")||"Әзірге ешкім қосылған жоқ";
+ const rb=a.filter(d=>Array.isArray(d.s.rub)&&d.s.rub.some(v=>v>0));
+ $("trd").innerHTML=rb.length?radar([0,1,2,3,4].map(i=>rb.reduce((u,d)=>u+(+d.s.rub[i]||0),0)/rb.length)):'<p class="mu">Әзірге рубрика бойынша бағалау жоқ.</p>'}
+$("fs").onclick=()=>{try{document.documentElement.requestFullscreen()}catch(e){}};
+
+// Quest
+let qtm=null,qleft=300;
+$("qstart").onclick=()=>{$("qbox").style.display="block";$("qstart").style.display="none";qleft=300;$("qres").textContent="";clearInterval(qtm);
+ qtm=setInterval(()=>{qleft--;$("qt").textContent=("0"+(qleft/60|0)).slice(-2)+":"+("0"+qleft%60).slice(-2);if(qleft<=0){clearInterval(qtm);$("qres").className="big er";$("qres").textContent="⏰ Уақыт бітті. Қайта көріңіз!";$("qstart").style.display="";$("qstart").textContent="Қайта бастау";$("qbox").style.display="none"}},1000)};
+$("qchk").onclick=()=>{const c=$("qa1").value+$("qa2").value+$("qa3").value;
+ if(c==="756"){clearInterval(qtm);S.quest=1;$("qres").className="big ok";$("qres").textContent="🎉 Есік ашылды! Қалған уақыт: "+qleft+" с (+150 XP)"}else{$("qres").className="big er";$("qres").textContent="❌ Код дұрыс емес. Кеңес: 3D бөлімінде модельдерді санаңыз."}};
+
+// Reaction 3D
+let RR,RSc,RCm,RG,rA=[],rB=[],rFl,rinit=false,rt=0,rplay=false;
+const RT=["H","H","H","H","O","O"],P0=[[-3.6,1.2,0],[-2.86,1.2,0],[-3.6,-1.2,0],[-2.86,-1.2,0],[2.6,0,0],[3.8,0,0]],MD=[[-.5,.7,.3],[.5,.7,-.3],[-.5,-.7,-.3],[.5,-.7,.3],[.2,.15,0],[-.2,-.15,0]],P1=[[-.76,2,0],[.76,2,0],[-.76,-2,0],[.76,-2,0],[0,1.4,0],[0,-1.4,0]],BR=[[0,1],[2,3],[4,5]],BP=[[4,0],[4,1],[5,2],[5,3]];
+function rsz(){const w=$("rvw").clientWidth||300;RR.setSize(w,340);RCm.aspect=w/340;RCm.updateProjectionMatrix()}
+function initReact(){if(rinit){rsz();return}const b=$("rvw");try{RR=new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){b.textContent="WebGL қолдау көрсетілмейді";return}
+ RSc=new THREE.Scene();RCm=new THREE.PerspectiveCamera(45,1,.1,100);RCm.position.set(0,0,10);RSc.add(new THREE.AmbientLight(0xffffff,.65));const L=new THREE.DirectionalLight(0xffffff,.9);L.position.set(5,6,8);RSc.add(L);
+ RR.setPixelRatio(Math.min(devicePixelRatio,2));b.appendChild(RR.domElement);RG=new THREE.Group();RSc.add(RG);
+ RT.forEach(t=>{const m=new THREE.Mesh(new THREE.SphereGeometry(RAD[t]*.9,28,20),new THREE.MeshPhongMaterial({color:COL[t],shininess:70}));RG.add(m);rA.push(m)});
+ for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1,10),new THREE.MeshPhongMaterial({color:0x9aa7a3}));RG.add(c);rB.push(c)}
+ rFl=new THREE.Mesh(new THREE.SphereGeometry(1,20,16),new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:0}));RG.add(rFl);
+ addEventListener("resize",rsz);rinit=true;rsz();(function lp(){requestAnimationFrame(lp);if(rplay){rt=Math.min(1,rt+.004);$("rs2").value=rt*100;if(rt>=1)rplay=false}rframe();RR.render(RSc,RCm)})()}
+function rframe(){const t=rt,ps=RT.map((_,i)=>{const a=t<.5?P0[i]:MD[i],b=t<.5?MD[i]:P1[i],k=t<.5?t/.5:(t-.5)/.5,e=k*k*(3-2*k);return a.map((v,j)=>v+(b[j]-v)*e)});
+ ps.forEach((p,i)=>rA[i].position.set(p[0],p[1],p[2]));
+ const bs=t<.35?BR:t>.65?BP:[];rB.forEach((m,k)=>{const q=bs[k];m.visible=!!q;if(q){const A=new THREE.Vector3(...ps[q[0]]),B=new THREE.Vector3(...ps[q[1]]);m.scale.set(1,A.distanceTo(B),1);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize())}});
+ const f=Math.max(0,1-Math.abs(t-.52)/.1);rFl.material.opacity=f*.85;rFl.scale.setScalar(.4+f*2.2);RG.rotation.y=Math.sin(t*3)*.35;
+ $("rn").textContent=t<.35?"Реагенттер: 2 H₂ және O₂ (H–H, O=O байланыстары)":t<.65?"Байланыстар үзіліп, атомдар қайта топтасып жатыр...":"Өнім: 2 H₂O, жаңа O–H байланыстары пайда болды";
+ $("re").textContent=t>.65?"🔥 Экзотермиялық: ~ −572 кДж":"";if(t>=.99)S.react=1}
+$("rs2").oninput=()=>{rt=$("rs2").value/100;rplay=false};$("rp").onclick=()=>{if(rt>=1)rt=0;rplay=true};
+
+// Auth by personal code
+const AL="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let ROST=[];
+async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("chemlab|"+t.toUpperCase().replace(/[^A-Z0-9]/g,"")));return[...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("")}
+function mkcode(){let c="";crypto.getRandomValues(new Uint8Array(8)).forEach(v=>c+=AL[v%AL.length]);return c.slice(0,4)+"-"+c.slice(4)}
+function setS(o){for(const k in S)delete S[k];Object.assign(S,dS(),o||{})}
+function refresh(){stats();if($("tpb"))rtp();$("rad").innerHTML=S.rub.some(v=>v>0)?radar(S.rub):"";if($("res").classList.contains("on"))resView()}
+function enter(sid,name){SID=sid;NAME=name;let o=null;try{o=JSON.parse(localStorage.getItem("chemS_"+(sid||"g"))||"null")}catch(e){}setS(o);last="";saveLocal();$("gate").style.display="none";updU();refresh();go(H0&&$(H0)&&$(H0).tagName==="SECTION"?H0:"home")}
+function logout(){saveLocal();SID="";NAME="";setS(null);last=JSON.stringify(S)+NAME+SID;try{localStorage.setItem("chemCur",JSON.stringify({sid:"",name:""}))}catch(e){}$("gcode").value="";$("gmsg").textContent="";$("gate").style.display="block";updU();refresh()}
+async function login(raw){const m=$("gmsg"),code=raw.trim();if(code.length<8){m.className="mu";m.textContent="Кодты толық жазыңыз";return}
+ if(!DB){m.className="mu er";m.textContent="Деректер базасы қолжетімсіз: интернетті тексеріңіз немесе қонақ режимін таңдаңыз.";return}
+ m.className="mu";m.textContent="Тексерілуде...";
+ try{const id=await sha(code),d=await DB.doc("roster/"+id).get();if(!d.exists){m.className="mu er";m.textContent="❌ Код табылмады";return}
+  let rem=null;try{const r=await DB.doc("results/"+id).get();if(r.exists)rem=r.data().S}catch(e){}
+  enter(id,String(d.data().name||"Оқушы").slice(0,40));
+  if(rem&&xpOf(rem)>xpOf(S)){setS(rem);saveLocal();refresh()}}
+ catch(e){m.className="mu er";m.textContent="Қате: кейінірек қайталаңыз"}}
+$("glogin").onclick=()=>login($("gcode").value);$("gcode").onkeydown=e=>{if(e.key==="Enter")login($("gcode").value)};
+$("gguest").onclick=()=>enter("",($("gname").value.trim()||"Қонақ").slice(0,24));
+function tenter(){$("gate").style.display="none";const b=$("nav").querySelector("[data-t=teacher]");if(b)b.style.display="";updU();go("teacher")}
+$("gteach").onclick=tenter;
+
+$("cx").onclick=()=>{const o=$("cxo");o.style.display="block";try{o.value=btoa(unescape(encodeURIComponent(JSON.stringify({n:NAME||"Қонақ",s:SID,x:xpOf(S),S:S}))))}catch(e){o.value="Қате"}o.select();try{navigator.clipboard.writeText(o.value)}catch(e){}};
+$("imb").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("imt").value.trim()))));IMP=IMP.filter(d=>d.sid!==(o.s||o.n)).concat([{name:String(o.n||"?").slice(0,20)+" (код)",xp:+o.x||0,S:o.S||{},sid:o.s||o.n}]);$("imt").value="";renderT(LASTA)}catch(e){$("imt").value="";$("imt").placeholder="Код дұрыс емес"}};
+
+// Roster (teacher)
+function rlist(){$("rlist").innerHTML=ROST.length?'<div class="grid" style="margin-top:10px">'+ROST.map((r,i)=>'<div class="pill" style="display:block;border-radius:12px;margin:0"><b>'+esc(r.n)+'</b><br><span style="font-size:1.1rem;letter-spacing:1px">'+esc(r.c)+'</span> <button class="btn s" data-d="'+i+'" style="padding:2px 8px">✕</button></div>').join("")+'</div>':'<p class="mu">Тізім бос.</p>'}
+function rsave(){try{localStorage.setItem("chemRoster",JSON.stringify(ROST))}catch(e){}if(DB&&UID){try{DB.collection("data/users/"+UID).doc("roster").set({list:ROST}).catch(()=>{})}catch(e){}}}
+function rload(){try{ROST=JSON.parse(localStorage.getItem("chemRoster")||"[]")}catch(e){}rlist();
+ if(DB&&UID){try{DB.collection("data/users/"+UID).doc("roster").get().then(d=>{if(d.exists&&Array.isArray(d.data().list)){ROST=d.data().list;rlist()}}).catch(()=>{})}catch(e){}}}
+$("rlist").onclick=async e=>{const i=e.target.dataset.d;if(i===undefined)return;const r=ROST[i];try{await DB.doc("roster/"+r.h).delete()}catch(x){}ROST.splice(i,1);rsave();rlist()};
+$("rgen").onclick=async()=>{const m=$("rmsg");if(!DB){m.textContent="Деректер базасы қолжетімсіз.";return}
+ const names=$("rost").value.split("\n").map(x=>x.trim().slice(0,40)).filter(Boolean).slice(0,60);let n=0;
+ for(const nm of names){if(ROST.some(r=>r.n===nm))continue;const c=mkcode(),h=await sha(c);try{await DB.doc("roster/"+h).set({name:nm});ROST.push({n:nm,c:c,h:h});n++}catch(e){m.textContent="Жазу рұқсаты жоқ: бетті иесі ретінде ашыңыз.";break}}
+ rsave();rlist();$("rost").value="";if(n)m.textContent=n+" оқушыға код жасалды. «Басып шығару» арқылы карточкаларды таратыңыз."};
+$("rcsv").onclick=async()=>{const t="\ufeffАты,Код\n"+ROST.map(r=>'"'+r.n.replace(/"/g,'""')+'",'+r.c).join("\n");
+ try{const d=window.claude&&await window.claude.use("downloads");if(d){await d.save({filename:"chemlab-codes.csv",data:t});return}}catch(e){}$("rmsg").textContent="Жүктеу қолжетімсіз: тізімді экраннан көшіріңіз."};
+$("rprint").onclick=()=>{document.body.classList.add("prl");try{print()}catch(e){}setTimeout(()=>document.body.classList.remove("prl"),800)};
+
+// QR cards
+const MODS=[["probs","Есептер"],["rxn","Реакциялар"],["games","Ойындар"],["lab24","Еркін зертхана"],["labs","Зертханалар"],["lab","Титрлеу"],["lab2","pH индикатор"],["lab3","Металдар"],["lab4","Жалын сынағы"],["lab5","Жылдамдық"],["mol","3D молекулалар"],["react","Реакция 3D"],["quest","Квест"],["ai","ЖИ көмекші"]];
+$("qcards").innerHTML=MODS.map(m=>'<div class="card" style="text-align:center;margin:0"><div data-q="'+m[0]+'" style="display:flex;justify-content:center;background:#fff;padding:8px;border-radius:10px;margin-bottom:6px"></div><b>'+m[1]+'</b></div>').join("");
+function qrc(){const b=$("url").value.split("#")[0];document.querySelectorAll("[data-q]").forEach(e=>{e.innerHTML="";try{new QRCode(e,{text:b+"#"+e.dataset.q,width:110,height:110})}catch(x){}})}
+$("pr").onclick=()=>{try{print()}catch(e){}};
+
+// QR
+$("url").value=location.href.split("#")[0];
+function mk(){$("qr").innerHTML="";try{new QRCode($("qr"),{text:$("url").value,width:200,height:200})}catch(e){$("qr").textContent="QR жасалмады"}}
+$("mk").onclick=()=>{mk();qrc()};mk();qrc();
+$("gate").style.display=(SID||NAME)?"none":"block";
+if(H0&&$(H0)&&$(H0).tagName==="SECTION"&&H0!=="home")go(H0);
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&$(h)&&$(h).tagName==="SECTION")go(h)});
+</script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="kk"><head>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тәрбие жұмысы порталы</title>
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--tx:#1b2333;--mu:#6b7385;--ac:#2f6fed;--ac2:#e8f0ff;--bd:#e0e4ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151d;--card:#1b202b;--tx:#e8ebf2;--mu:#98a0b3;--ac:#6b9bff;--ac2:#25304a;--bd:#2d3444;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151d;--card:#1b202b;--tx:#e8ebf2;--mu:#98a0b3;--ac:#6b9bff;--ac2:#25304a;--bd:#2d3444;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:linear-gradient(120deg,#2f6fed,#6a4fe0);color:#fff;padding:18px 16px}.top .in{max-width:1000px;margin:0 auto}
+.top h1{font-size:21px;margin:0}.top .s{opacity:.85;font-size:13px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:18px 0 8px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+input,textarea,select{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;margin:4px 0 10px}
+textarea{min-height:80px;resize:vertical}label{font-size:13px;color:var(--mu)}
+button{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}button.d{background:#d64545}
+.top button{background:rgba(255,255,255,.2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:4px}.tabs button{white-space:nowrap;background:var(--card);color:var(--tx);border:1px solid var(--bd)}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px}.stat b{font-size:26px;display:block;color:var(--ac)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;cursor:pointer;text-align:left;color:var(--tx)}
+.tile:hover{border-color:var(--ac);background:var(--ac2)}.tile b{font-size:18px}
+.chip{display:inline-block;font-size:12px;background:var(--ac2);color:var(--ac);border-radius:20px;padding:1px 8px;margin:4px 4px 0 0}.chip.z{background:transparent;color:var(--mu);border:1px solid var(--bd)}
+.mu{color:var(--mu);font-size:13px}.err{color:#d64545;font-size:13px}
+.login{max-width:380px;margin:10vh auto}
+.day{border-top:1px solid var(--bd);padding-top:6px;margin-top:6px}
+.mk{display:flex;gap:4px}.mk button{padding:6px 11px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}.mk button.on{background:var(--ac);color:#fff;border-color:var(--ac)}.mk button.on.b{background:#d64545;border-color:#d64545}
+.tb{border-collapse:collapse;font-size:12px;width:100%}.tb th,.tb td{border:1px solid var(--bd);padding:3px 5px;text-align:center}.tb td:first-child,.tb th:first-child{text-align:left;white-space:nowrap;position:sticky;left:0;background:var(--card)}.bad{background:#fde8e8;color:#b42323}
+.pcs{display:flex;gap:4px}.pc{min-width:40px;padding:6px 8px;background:var(--card);color:var(--mu);border:1px solid var(--bd)}.pc.p{background:var(--ac);color:#fff;border-color:var(--ac)}.pc.s,.pc.a{background:#d99a00;color:#fff;border-color:#d99a00}.pc.b{background:#d64545;color:#fff;border-color:#d64545}.pc.d{background:#0f9d8a;color:#fff;border-color:#0f9d8a}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 12px}
+pre{white-space:pre-wrap;font:inherit;margin:6px 0}
+@media print{.noprint,.tabs,button,.top{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+</style></head><body><div id="bn"></div><div id="app"><div class="wrap"><div class="card mu">Жүктелуде…</div></div></div>
+<script>
+const SEC=[
+{k:"pass",t:"Топ паспорты",ic:"🪪",f:["Оқушылар саны","Ұл балалар","Қыз балалар","Топ старостасы","Кабинет / аудитория","Куратор телефоны","Тобының ерекшеліктері, жетістіктері"]},
+{k:"soc",t:"Әлеуметтік паспорт",ic:"👪",f:["Көпбалалы отбасынан (саны, аты-жөні)","Толық емес отбасынан","Жетім / ата-анасының қамқорлығынсыз қалған","Мүмкіндігі шектеулі","Аз қамтылған отбасынан","Жатақханада тұратындар","Тәрбие тұрғысынан «тәуекел тобы»","Қосымша мәліметтер"]},
+{k:"att",t:"Қатысу",ic:"🙋",a:1},
+{k:"plan",t:"Апталық жоспар",ic:"🗓"},{k:"prot",t:"Хаттамалар",ic:"📝"},{k:"act",t:"Актілер",ic:"📄"},{k:"chk",t:"Тексеру карталары",ic:"✅"},{k:"ev",t:"Іс-шаралар",ic:"🎯"},{k:"rep",t:"Есептер",ic:"📊"}];
+const SM=Object.fromEntries(SEC.map(x=>[x.k,x]));
+const DAYS=["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма"];
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+let canW=null,head=null,mode="g",adate=iso(new Date()),draft={},dkey="";
+let db=null,user=null,isAdmin=false,me=null,adminOn=false,sel=null,tab="pass",edit=null,unsub=null,recs=[],groups=[],msg="",q="";
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function hash(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("tarbie:"+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function store(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+const dormG=()=>groups.find(g=>g.dept==="Жатақхана"&&g.role!=="head"),reg=()=>groups.filter(g=>g.dept!=="Жатақхана"&&g.role!=="head"&&(!head||g.dept===head.dept));
+const cur=()=>me||(adminOn?(sel?groups.find(g=>g.id===sel):(mode==="d"?dormG():null)):null);
+const hdr=(t,s,btns)=>`<div class="top noprint"><div class="in row sp"><div><h1>${t}</h1><div class="s">${s}</div></div><div class="row">${btns}</div></div></div>`;
+
+async function init(){
+  try{db=await claude.use("db");user=await claude.use("user");isAdmin=user?await user.isOwner():false;canW=user?await user.can("data.write"):null}catch(e){}
+  if(canW===false)$("#bn").innerHTML='<div class="wrap" style="padding-bottom:0"><div class="card" style="border-color:#d99a00">⚠️ Сізде тек көру рұқсаты бар, сондықтан жазба мен файл сақталмайды. Сайт иесінен (әкімшіден) бетті жазба қоса алатын «Contributor» рұқсатымен бөлісуін сұраңыз.</div></div>'
+  if(!db){app.innerHTML='<div class="wrap"><div class="card">Дерекқорға қосылу мүмкін емес. Интернетті тексеріңіз немесе әкімшіге хабарласыңыз.</div></div>';return}
+  db.collection("groups").onSnapshot(s=>{groups=s.docs.map(d=>({id:d.id,...d.data()}));
+    const sid=load("gid");if(sid&&!me&&!adminOn){const g0=groups.find(g=>g.id===sid);if(g0)enterAs(g0)}
+    render()},e=>{app.innerHTML='<div class="wrap"><div class="card err">Қате: '+esc(e.message)+'</div></div>'});
+}
+function subRecs(){
+  if(unsub)unsub();
+  const c=db.collection("records");
+  unsub=(adminOn?c:c.where("gid","==",me.id)).onSnapshot(s=>{recs=s.docs.map(d=>({id:d.id,...d.data()}));render()});
+}
+async function login(){
+  const l=$("#l").value.trim(),h=await hash($("#p").value);
+  const g=groups.find(x=>x.login===l&&x.pw===h);
+  if(!g){msg="Логин немесе құпия сөз қате";return render()}
+  msg="";store("gid",g.id);enterAs(g);render();
+}
+function enterAs(g){if(g.role==="head"){head=g;adminOn=true;me=null;sel=null;mode="g"}else{me=g;tab="pass"}subRecs()}
+function logout(){head=null;me=null;adminOn=false;sel=null;store("gid",null);if(unsub)unsub();recs=[];edit=null;render()}
+function openAdmin(){adminOn=true;me=null;sel=null;subRecs();render()}
+function openGroup(id){sel=id;tab="pass";edit=null;render();scrollTo(0,0)}
+const cnt=(gid,k)=>recs.filter(r=>r.gid===gid&&r.type===k).length;
+
+function render(){
+  if(adminOn&&!sel)return dash();
+  const g=cur();
+  if(!g){
+    app.innerHTML=`<div class="login card"><h2>Тәрбие жұмысы порталы</h2><div class="mu" style="margin-bottom:12px">Топ логині мен құпия сөзін енгізіңіз</div>
+    <label>Логин</label><input id="l" autocomplete="username"><label>Құпия сөз</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+    ${msg?`<div class="err">${msg}</div>`:""}<div class="row sp"><button onclick="login()">Кіру</button>${isAdmin?'<button class="g" onclick="openAdmin()">Әкімші</button>':""}</div></div>`;return}
+  group(g);
+}
+function dash(){
+  const depts=[...new Set(reg().map(g=>g.dept||"Бөлімсіз"))];
+  const filled=reg().filter(g=>cnt(g.id,"pass")&&cnt(g.id,"soc")).length;
+  const ql=q.toLowerCase();
+  const match=g=>!ql||(g.name+" "+(g.curator||"")).toLowerCase().includes(ql);
+  app.innerHTML=hdr(head?"Бөлім меңгерушісі":"Әкімші панелі",head?esc(head.dept)+" · "+esc(head.curator||""):"Барлық топтар бойынша тәрбие жұмысы",`<button onclick="logout()">Шығу</button>`)+`<div class="wrap">
+  <div class="stats"><div class="stat"><b>${reg().length}</b>топ</div><div class="stat"><b>${depts.length}</b>бөлім</div><div class="stat"><b>${recs.length}</b>жазба</div><div class="stat"><b>${filled}/${reg().length}</b>паспорты толған топ</div></div>
+  ${nav()}
+  ${mode==="a"?attCard():mode==="d"?dormView():""}<div style="${mode!=="g"?"display:none":""}"><input id="qs" placeholder="🔍 Топ немесе куратор бойынша іздеу…" value="${esc(q)}" oninput="q=this.value;const p=this.selectionStart;dash();const e=$('#qs');e.focus();e.setSelectionRange(p,p)">
+  ${depts.map(dp=>{const l=reg().filter(g=>(g.dept||"Бөлімсіз")===dp&&match(g)).sort((a,b)=>a.name.localeCompare(b.name));return l.length?`<h3>${esc(dp)} · ${l.length} топ</h3><div class="tiles">${l.map(g=>`<div class="tile" onclick="openGroup('${g.id}')"><b>${esc(g.name)}</b><div class="mu">${esc(g.curator||"")}</div><div>${SEC.map(x=>`<span class="chip ${cnt(g.id,x.k)?"":"z"}" title="${x.t}">${x.ic} ${cnt(g.id,x.k)}</span>`).join("")}<span class="chip ${recs.some(r=>r.gid===g.id&&r.type==="file")?"":"z"}" title="Файлдар">📎 ${recs.filter(r=>r.gid===g.id&&r.type==="file").length}</span></div></div>`).join("")}</div>`:""}).join("")}
+  ${head?"":headCard()+`<details class="card" style="margin-top:18px"><summary><b>+ Жаңа топ қосу</b></summary><div style="margin-top:10px"><div class="grid2"><div><label>Топ атауы</label><input id="a_n"></div><div><label>Бөлім</label><input id="a_d" list="dl"><datalist id="dl">${depts.map(d=>`<option value="${esc(d)}">`).join("")}</datalist></div><div><label>Куратор</label><input id="a_c"></div><div><label>Логин</label><input id="a_l"></div><div><label>Құпия сөз</label><input id="a_p"></div></div><button onclick="addGroup()">Қосу</button></div></details>`}</div></div>`;
+}
+function group(g){if(g.dept==="Жатақхана")tab="att";
+  const adm=adminOn&&!head;
+  app.innerHTML=hdr(esc(g.name)+" тобы",esc(g.dept||"")+(g.dept==="Жатақхана"?" · Тәрбиеші: ":" · Куратор: ")+esc(g.curator||""),(adminOn?`<button onclick="sel=null;edit=null;render()">← Барлық топтар</button>`:"")+`<button onclick="logout()">Шығу</button>`)+`<div class="wrap">
+  <div class="tabs noprint">${SEC.filter(x=>g.dept!=="Жатақхана"||x.a).map(x=>`<button class="${x.k===tab?"on":""}" onclick="tab='${x.k}';edit=null;render()">${x.ic} ${x.t}${cnt(g.id,x.k)&&!x.f&&!x.a?" · "+cnt(g.id,x.k):""}</button>`).join("")}</div>
+  ${SM[tab].a?attView(g):SM[tab].f?passForm(g):(edit?form():list(g))}
+  ${edit||SM[tab].a?"":filesBlock(g)}
+  ${adm?`<div class="row noprint" style="margin-top:20px"><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button><button class="d" onclick="delGroup('${g.id}')">Тобын жою</button><span class="mu">Логин: ${esc(g.login)}</span></div>`:""}</div>`;
+}
+function list(g){
+  const l=recs.filter(r=>r.gid===g.id&&r.type===tab).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  return `<div class="row sp noprint" style="margin-bottom:10px"><h2 style="margin:0">${SM[tab].ic} ${SM[tab].t}</h2><button onclick="newRec()">+ Қосу</button></div>`+(l.length?l.map(item).join(""):'<div class="card mu">Әзірше жазба жоқ</div>');
+}
+function item(r){
+  const body=r.type==="plan"?DAYS.map((d,i)=>`<div class="day"><b>${d}</b><pre>${esc(r["d"+i])}</pre></div>`).join(""):`<pre>${esc(r.text)}</pre>`;
+  return `<div class="card"><div class="row sp"><b>${esc(r.title||"Атаусыз")}</b><span class="mu">${esc(r.date||"")}</span></div>${body}
+  <div class="row noprint"><button class="g" onclick="editRec('${r.id}')">Өзгерту</button><button class="g" onclick="window.print()">Басып шығару</button><button class="d" onclick="delRec('${r.id}')">Жою</button></div></div>`;
+}
+function newRec(){edit={id:uid(),type:tab,title:"",date:new Date().toISOString().slice(0,10),text:""};render()}
+function editRec(id){edit={...recs.find(r=>r.id===id)};render()}
+function form(){
+  const r=edit;
+  return `<div class="card"><h2>${SM[tab].t}</h2><label>Атауы${tab==="plan"?" (мыс: 3-апта, қараша)":""}</label><input id="f_title" value="${esc(r.title)}">
+  <label>Күні</label><input id="f_date" type="date" value="${esc(r.date)}">
+  ${tab==="plan"?DAYS.map((d,i)=>`<label>${d}</label><textarea id="f_d${i}">${esc(r["d"+i])}</textarea>`).join(""):`<label>${tab==="chk"?"Тексеру тармақтары (әр жолға біреуі)":"Мазмұны"}</label><textarea id="f_text" style="min-height:200px">${esc(r.text)}</textarea>`}
+  <div class="row"><button onclick="saveRec()">Сақтау</button><button class="g" onclick="edit=null;render()">Болдырмау</button></div></div>`;
+}
+function passForm(g){
+  const x=SM[tab],r=recs.find(r=>r.id===g.id+"_"+tab)||{};
+  return `<div class="card"><h2>${x.ic} ${x.t}</h2><div class="grid2">${x.f.map((f,i)=>`<div><label>${f}</label>${f.length>34||i===x.f.length-1?`<textarea id="p${i}">${esc(r["f"+i])}</textarea>`:`<input id="p${i}" value="${esc(r["f"+i])}">`}</div>`).join("")}</div>
+  <div class="row noprint"><button onclick="savePass()">Сақтау</button><button class="g" onclick="window.print()">Басып шығару</button>${r.updated?`<span class="mu">Соңғы өзгеріс: ${new Date(r.updated).toLocaleString("kk-KZ")}</span>`:""}</div></div>`;
+}
+async function savePass(){
+  const g=cur(),x=SM[tab],r={gid:g.id,type:tab,updated:Date.now()};
+  x.f.forEach((f,i)=>r["f"+i]=$("#p"+i).value);
+  try{await db.collection("records").doc(g.id+"_"+tab).set(r);alert("Сақталды")}catch(e){alert("Сақтау мүмкін болмады: "+e.message)}
+}
+async function saveRec(){
+  const g=cur(),r={...edit,gid:g.id,title:$("#f_title").value,date:$("#f_date").value,updated:Date.now()};
+  if(tab==="plan")DAYS.forEach((d,i)=>r["d"+i]=$("#f_d"+i).value);else r.text=$("#f_text").value;
+  const id=r.id;delete r.id;
+  try{await db.collection("records").doc(id).set(r);edit=null}catch(e){alert("Сақтау мүмкін болмады: "+e.message)}
+  render();
+}
+async function delRec(id){if(!confirm("Жазбаны жою керек пе?"))return;try{await db.collection("records").doc(id).delete()}catch(e){alert(e.message)}}
+async function addGroup(){
+  const n=$("#a_n").value.trim(),l=$("#a_l").value.trim(),p=$("#a_p").value;
+  if(!n||!l||!p)return alert("Атауы, логин және құпия сөзді толтырыңыз");
+  if(groups.some(g=>g.login===l))return alert("Бұл логин бар");
+  try{await db.collection("groups").doc(uid()).set({name:n,login:l,pw:await hash(p),dept:$("#a_d").value.trim(),curator:$("#a_c").value.trim()})}catch(e){alert(e.message)}
+}
+async function resetPw(id){const p=prompt("Жаңа құпия сөз:");if(!p)return;try{await db.collection("groups").doc(id).update({pw:await hash(p)});alert("Өзгертілді")}catch(e){alert(e.message)}}
+async function delGroup(id){if(!confirm("Топты жою керек пе?"))return;try{await db.collection("groups").doc(id).delete();sel=null}catch(e){alert(e.message)}}
+const CODES=[["п","✓"],["с","С"],["б","Б"],["а","А"]];
+const stus=g=>(recs.find(r=>r.id===g.id+"_stu")||{}).list||[];
+const mmarks=(g,m)=>(recs.find(r=>r.id===g.id+"_att_"+m)||{}).marks||{};
+const NP=g=>g.dept==="Жатақхана"?1:4;
+const SY={п:"✓",с:"С",б:"Б",а:"А",д:"Д"},PC={п:"p",с:"s",б:"b",а:"a",д:"d"},CY=[".","п","с","б","а","д"];
+const prs=(v,n)=>{if(!v)return Array(n).fill("");if(v.length===1)return Array(n).fill(v);return Array.from({length:n},(_,i)=>{const c=v[i]||".";return c==="."?"":c})};
+function dayStat(g,date){const L=stus(g),n=NP(g),mk=mmarks(g,date.slice(0,7))[date.slice(8)]||{};let p=0,a=0;L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д")p++;else if(c)a++}));return{n:L.length,p,a,u:L.length*n-p-a}}
+const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button><button class="${mode==="a"?"on":""}" onclick="mode='a';dash()">📁 Сабаққа қатысу</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
+function mpct(g,m){const L=stus(g),mk=mmarks(g,m),n=NP(g);let p=0,t=0;Object.values(mk).forEach(d=>L.forEach(x=>prs(d[x.id],n).forEach(c=>{if(c){t++;if(c==="п"||c==="д")p++}})));return t?Math.round(p/t*100)+"%":"–"}
+async function csvAll(){
+  const rows=[["Топ","Куратор","Студент","Келді","Жоқ","Белгіленбеді","Айлық %"]];
+  reg().slice().sort((a,b)=>a.name.localeCompare(b.name)).forEach(g=>{const d=dayStat(g,adate);rows.push([g.name,g.curator||"",d.n,d.p,d.a,d.u,mpct(g,adate.slice(0,7))])});
+  const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  try{const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу қолжетімсіз");await dl.save({filename:"qatysu_"+adate+".csv",data:csv})}catch(e){if(e&&e.code!=="declined")alert(e.message||e.code)}
+}
+function headCard(){
+  const hs=groups.filter(g=>g.role==="head");if(!hs.length)return "";
+  return `<h3>Бөлім меңгерушілері</h3>`+hs.map(g=>`<div class="card"><div class="row sp"><div><b>${esc(g.dept)}</b><div class="mu">Меңгеруші: ${esc(g.curator||"")} · логин: ${esc(g.login)}</div></div><div class="row"><button class="g" onclick="renameHead('${g.id}')">Аты-жөнін өзгерту</button><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button></div></div></div>`).join("");
+}
+async function renameHead(id){const g=groups.find(x=>x.id===id),n=prompt("Меңгерушінің аты-жөні:",g.curator||"");if(!n)return;try{await db.collection("groups").doc(id).update({curator:n})}catch(e){alert(e.message)}}
+function dormView(){
+  const g=dormG();if(!g)return '<div class="card mu">Жатақхана тобы табылмады</div>';
+  return `<div class="card noprint"><div class="row sp"><span>🏠 <b>${esc(g.name)}</b> · Тәрбиеші: ${esc(g.curator||"")} · логин: ${esc(g.login)}</span><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button></div></div>`+attView(g);
+}
+function attCard(){
+  const rows=reg().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>({g,...dayStat(g,adate)}));
+  const T=rows.reduce((t,r)=>({n:t.n+r.n,p:t.p+r.p,a:t.a+r.a}),{n:0,p:0,a:0});
+  return `<div class="card"><h2>📁 Сабаққа қатысу</h2><div><label>Күні</label><input type="date" value="${adate}" onchange="adate=this.value||adate;dash()" style="max-width:200px">
+  <div class="row" style="margin-bottom:8px"><span class="chip">Студент: ${T.n}</span><span class="chip z">Цифрлар пар бойынша (күніне 4 пар)</span><span class="chip">Келді: ${T.p}</span><span class="chip">Жоқ: ${T.a}</span><span class="chip z">Қатысу: ${T.p+T.a?Math.round(T.p/(T.p+T.a)*100):"–"}%</span><button class="g" onclick="csvAll()">CSV</button><button class="g" onclick="window.print()">Басып шығару</button></div>
+  <div style="overflow-x:auto"><table class="tb"><tr><th>Топ</th><th>Куратор</th><th>Студент</th><th>Келді (пар)</th><th>Жоқ (пар)</th><th>Белгіленбеді (пар)</th><th>Айлық %</th></tr>
+  ${rows.map(r=>`<tr class="${r.n&&r.u?"bad":""}"><td><a href="#" onclick="event.preventDefault();sel='${r.g.id}';tab='att';edit=null;render()">${esc(r.g.name)}</a></td><td style="text-align:left">${esc(r.g.curator||"")}</td><td>${r.n||"тізім жоқ"}</td><td>${r.p}</td><td>${r.a}</td><td>${r.n?r.u:""}</td><td>${mpct(r.g,adate.slice(0,7))}</td></tr>`).join("")}</table></div></div></div>`;
+}
+function attView(g){
+  const L=stus(g),n=NP(g),dorm=n===1,m=adate.slice(0,7),mk=mmarks(g,m),day=adate.slice(8);
+  if(dkey!==g.id+adate){draft={};const cd=mk[day]||{};Object.keys(cd).forEach(k=>draft[k]=dorm?(prs(cd[k],1)[0]||""):prs(cd[k],4).map(c=>c||".").join(""));dkey=g.id+adate}
+  const nd=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+  const days=Array.from({length:nd},(_,i)=>String(i+1).padStart(2,"0"));
+  const st=x=>{let p=0,b=0,c=0,a=0,dd=0,t=0;days.forEach(d=>prs((mk[d]||{})[x.id],n).forEach(v=>{if(!v)return;t++;if(v==="п")p++;else if(v==="д"){p++;dd++}else if(v==="б")b++;else if(v==="с")c++;else a++}));return{p,b,c,a,dd,t}};
+  const mark=x=>dorm?`<span class="mk">${CODES.map(([c,l])=>`<button class="${draft[x.id]===c?"on":""} ${c==="б"?"b":""}" onclick="setMark('${x.id}','${c}')">${l}</button>`).join("")}</span>`:`<span class="pcs">${[0,1,2,3].map(i=>{const c=(draft[x.id]||"....")[i];return `<button class="pc ${PC[c]||""}" onclick="setPair('${x.id}',${i})">${c==="."?"–":SY[c]}</button>`}).join("")}</span>`;
+  const ctl=dorm?`<button class="g" onclick="allP()">Барлығы бар</button><span class="mu">✓ бар · С рұқсатпен жоқ · Б рұқсатсыз жоқ · А ауру</span>`:`${[0,1,2,3].map(i=>`<button class="g" onclick="allPair(${i})">${i+1}-пар: барлығы ✓</button>`).join("")}<button class="g" onclick="allP()">Күні бойы ✓</button><span class="mu">Пар батырмасын басқанда белгі ауысады: – → ✓ → С → Б → А (✓ қатысты · С себепті · Б себепсіз · А науқас · Д дуалды оқыту)</span>`;
+  return `<div class="card noprint"><h2>${dorm?"🏠 Жатақханада кім бар, кім жоқ":"🙋 Күнделікті қатысу (4 пар)"}</h2>
+  ${L.length?`<label>Күні</label><input type="date" value="${adate}" onchange="adate=this.value||adate;render()" style="max-width:200px">
+  <div class="row" style="margin-bottom:8px">${ctl}</div>
+  ${dorm?"":`<div class="row sp mu"><span>Студент</span><span class="pcs">${[1,2,3,4].map(i=>`<span style="min-width:40px;text-align:center">${i}-пар</span>`).join("")}</span></div>`}
+  ${L.map((x,i)=>`<div class="row sp" data-r="${x.id}" style="border-top:1px solid var(--bd);padding:5px 0"><span>${i+1}. ${esc(x.n)}</span>${mark(x)}</div>`).join("")}
+  <div class="row" style="margin-top:10px"><button onclick="saveAtt()">Сақтау</button></div>`:'<div class="mu">Алдымен студенттер тізімін енгізіңіз (төменде).</div>'}</div>
+  ${L.length?`<div class="card"><div class="row sp noprint"><h2 style="margin:0">Айлық кесте</h2><span class="row"><input type="month" value="${m}" onchange="adate=this.value+'-01';render()" style="margin:0;width:auto"><button class="g" onclick="csvAtt()">CSV</button><button class="g" onclick="window.print()">Басып шығару</button></span></div>
+  <div style="overflow-x:auto;margin-top:10px"><table class="tb"><tr><th>Студент</th>${days.map(d=>`<th>${+d}</th>`).join("")}<th>Б</th><th>С</th><th>А</th><th>Д</th><th>%</th></tr>
+  ${L.map(x=>{const t=st(x);return `<tr><td>${esc(x.n)}</td>${days.map(d=>{const ps=prs((mk[d]||{})[x.id],n);const same=ps.every(c=>c===ps[0]);const v=same?(ps[0]?SY[ps[0]]:""):ps.map(c=>c?SY[c]:"·").join("");return `<td class="${ps.includes("б")?"bad":""}" style="${same?"":"font-size:10px"}">${v}</td>`}).join("")}<td>${t.b}</td><td>${t.c}</td><td>${t.a}</td><td>${t.dd}</td><td>${t.t?Math.round(t.p/t.t*100):"–"}</td></tr>`}).join("")}</table></div>${dorm?"":'<div class="mu">Б, С, А, Д бағандары пар санымен есептеледі. Д (дуалды оқыту) қатысу пайызына қатысты болып есептеледі. Бір күнде әр пар жеке көрсетіледі (мысалы, ✓✓Б✓).</div>'}</div>`:""}
+  <details class="card noprint" ${L.length?"":"open"}><summary><b>👥 Студенттер тізімі (${L.length})</b></summary><div style="margin-top:10px"><label>Әр жолға бір студент (Excel-ден көшіріп қоюға болады)</label><textarea id="stl" style="min-height:180px">${esc(L.map(x=>x.n).join("\n"))}</textarea><button onclick="saveStu()">Тізімді сақтау</button></div></details>`;
+}
+function setMark(id,c){draft[id]=draft[id]===c?"":c;document.querySelectorAll('[data-r="'+id+'"] .mk button').forEach((b,i)=>b.classList.toggle("on",CODES[i][0]===draft[id]))}
+function setPair(id,i){let v=draft[id]||"....";const k=(CY.indexOf(v[i])+1)%CY.length;v=v.slice(0,i)+CY[k]+v.slice(i+1);draft[id]=v;const b=document.querySelectorAll('[data-r="'+id+'"] .pcs button')[i];b.textContent=CY[k]==="."?"–":SY[CY[k]];b.className="pc "+(PC[CY[k]]||"")}
+function allPair(i){stus(cur()).forEach(x=>{const v=draft[x.id]||"....";draft[x.id]=v.slice(0,i)+"п"+v.slice(i+1)});render()}
+function allP(){const g=cur(),n=NP(g);stus(g).forEach(x=>draft[x.id]=n===1?"п":"пппп");render()}
+async function saveAtt(){
+  const g=cur(),m=adate.slice(0,7),mk={...mmarks(g,m)},day=adate.slice(8),o={};
+  Object.entries(draft).forEach(([k,v])=>{if(v&&v.replace(/\./g,""))o[k]=v});
+  if(Object.keys(o).length)mk[day]=o;else delete mk[day];
+  try{await db.collection("records").doc(g.id+"_att_"+m).set({gid:g.id,type:"att",month:m,marks:mk,updated:Date.now()});alert("Сақталды")}catch(e){alert("Сақтау мүмкін болмады: "+e.message)}
+}
+async function saveStu(){
+  const g=cur(),old=stus(g),names=$("#stl").value.split("\n").map(x=>x.trim()).filter(Boolean);
+  const list=names.map(n=>({id:(old.find(o=>o.n===n)||{}).id||uid(),n}));
+  try{await db.collection("records").doc(g.id+"_stu").set({gid:g.id,type:"stu",list,updated:Date.now()});alert("Тізім сақталды")}catch(e){alert("Сақтау мүмкін болмады: "+e.message)}
+}
+async function csvAtt(){
+  const g=cur(),L=stus(g),n=NP(g),m=adate.slice(0,7),mk=mmarks(g,m),nd=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
+  const days=Array.from({length:nd},(_,i)=>String(i+1).padStart(2,"0"));
+  const rows=[["Студент",...days.map(d=>+d),"Б","С","А","Д","%"]];
+  L.forEach(x=>{let p=0,b=0,c=0,a=0,dd=0,t=0;const cells=days.map(d=>{const ps=prs((mk[d]||{})[x.id],n);ps.forEach(v=>{if(v){t++;if(v==="п")p++;else if(v==="д"){p++;dd++}else if(v==="б")b++;else if(v==="с")c++;else a++}});return ps.map(v=>v==="п"?"+":v?v.toUpperCase():"·").join("")});rows.push([x.n,...cells,b,c,a,dd,t?Math.round(p/t*100):""])});
+  const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+  try{const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу қолжетімсіз");await dl.save({filename:"qatysu_"+g.name+"_"+m+".csv",data:csv})}catch(e){if(e&&e.code!=="declined")alert(e.message||e.code)}
+}
+
+const MAXW=3*1024*1024,CH=150000;
+function b64(buf){let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function filesBlock(g){
+  const l=recs.filter(r=>r.gid===g.id&&r.type==="file"&&r.sec===tab).sort((a,b)=>b.updated-a.updated);
+  return `<div class="card noprint"><h2>📎 Құжаттар (Word / PDF)</h2>${l.map(r=>`<div class="row sp" style="border-top:1px solid var(--bd);padding:6px 0"><span>${r.ext==="pdf"?"📕":"📘"} ${esc(r.name)} <span class="mu">${(r.size/1048576).toFixed(2)} МБ · ${new Date(r.updated).toLocaleDateString("kk-KZ")}</span></span><span class="row"><button class="g" onclick="dlFile('${r.id}')">Жүктеп алу</button><button class="d" onclick="delFile('${r.id}')">Жою</button></span></div>`).join("")||'<div class="mu">Файл жоқ</div>'}<label style="display:block;margin-top:10px">Жаңа файл қосу (.pdf немесе .docx)</label><input type="file" accept=".pdf,.docx" onchange="upFile(this)"></div>`;
+}
+async function upFile(inp){
+  const f=inp.files[0];if(!f)return;const g=cur(),ext=(f.name.split(".").pop()||"").toLowerCase();
+  if(!["pdf","docx"].includes(ext)){alert("Тек PDF немесе Word (.docx) файлдарын жүктеуге болады");inp.value="";return}
+  const id=uid(),rec={gid:g.id,type:"file",sec:tab,name:f.name,size:f.size,ext,updated:Date.now()};
+  try{
+    if(ext==="pdf"){try{const as=await claude.use("assets");if(as){const r=await as.upload(f,{type:"application/pdf"});rec.asset=r.id}}catch(e){rec.asset=null}}
+    if(!rec.asset){
+      if(f.size>MAXW)throw new Error("Файл 3 МБ-тан үлкен");
+      const s=b64(await f.arrayBuffer()),n=Math.ceil(s.length/CH);rec.n=n;
+      for(let i=0;i<n;i++)await db.collection("chunks").doc(id+"_"+i).set({fid:id,gid:g.id,i,d:s.slice(i*CH,(i+1)*CH)});
+    }
+    await db.collection("records").doc(id).set(rec);
+  }catch(e){alert("Жүктеу мүмкін болмады: "+(e.message||e.code))}
+  render();
+}
+async function dlFile(id){
+  const r=recs.find(x=>x.id===id);if(!r)return;
+  try{
+    let data;
+    if(r.asset)data=await (await fetch("/_blob/"+r.asset)).blob();
+    else{const sn=await db.collection("chunks").where("fid","==",id).get();data=unb64(sn.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(c=>c.d).join(""))}
+    const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу осы көріністе қолжетімсіз");
+    await dl.save({filename:r.name,data});
+  }catch(e){if(e&&e.code!=="declined")alert("Жүктеп алу мүмкін болмады: "+(e.message||e.code))}
+}
+async function delFile(id){
+  const r=recs.find(x=>x.id===id);if(!r||!confirm("Файлды жою керек пе?"))return;
+  try{for(let i=0;i<(r.n||0);i++)await db.collection("chunks").doc(id+"_"+i).delete();
+    if(r.asset){try{const as=await claude.use("assets");if(as)await as.delete(r.asset)}catch(e){}}
+    await db.collection("records").doc(id).delete()}catch(e){alert(e.message)}
+}
+init();
+</script></body></html>
