@@ -40,13 +40,51 @@ button.g{background:transparent;color:var(--ac);border:1px solid var(--bd)}butto
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 12px}
 pre{white-space:pre-wrap;font:inherit;margin:6px 0}
 @media print{.noprint,.tabs,button,.top{display:none!important}body{background:#fff;color:#000}.card{border:0}}
-</style></head><body><div id="bn"></div><div id="app"><div class="wrap"><div class="card mu">Жүктелуде…</div></div></div>
+</style>
+<style id="skin">
+:root{--bg:#dbe9ff;--card:rgba(255,255,255,.74);--tx:#14213d;--mu:#5d6b88;--ac:#1f57e0;--ac2:rgba(31,87,224,.10);--bd:rgba(255,255,255,.8);--in:rgba(255,255,255,.88);--inb:rgba(31,87,224,.16);--st:#eef4ff;--sh:0 10px 30px rgba(36,78,160,.14)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1630;--card:rgba(30,42,76,.66);--tx:#eaf0ff;--mu:#9fb0d6;--ac:#6e9bff;--ac2:rgba(110,155,255,.16);--bd:rgba(255,255,255,.10);--in:rgba(255,255,255,.07);--inb:rgba(255,255,255,.16);--st:#1b2747;--sh:0 10px 30px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0d1630;--card:rgba(30,42,76,.66);--tx:#eaf0ff;--mu:#9fb0d6;--ac:#6e9bff;--ac2:rgba(110,155,255,.16);--bd:rgba(255,255,255,.10);--in:rgba(255,255,255,.07);--inb:rgba(255,255,255,.16);--st:#1b2747;--sh:0 10px 30px rgba(0,0,0,.35)}
+body{background:radial-gradient(900px 520px at 12% -8%,rgba(255,255,255,.8),transparent 60%),radial-gradient(800px 520px at 100% 0,rgba(120,170,255,.55),transparent 60%),linear-gradient(180deg,#cfe3ff 0%,#9cc0f7 55%,#7fa9ee 100%) fixed;min-height:100vh;letter-spacing:.005em}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(800px 500px at 10% -10%,rgba(80,120,230,.35),transparent 60%),linear-gradient(180deg,#0d1630,#14244f) fixed}}
+.card,.stat,.tile{background:var(--card);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.card{padding:18px}
+h2{font-size:20px;font-weight:700}
+h3{color:var(--mu);font-size:13px;margin:22px 4px 10px}
+input,textarea,select{background:var(--in);border:1px solid var(--inb);border-radius:14px;padding:11px 13px;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
+input:disabled,textarea:disabled{opacity:.75}
+button{border-radius:999px;padding:10px 18px;font-weight:600;background:linear-gradient(180deg,#3f77f4,#1f57e0);box-shadow:0 6px 16px rgba(31,87,224,.28);transition:transform .12s,box-shadow .12s}
+button:active{transform:scale(.97)}
+button.g{background:rgba(255,255,255,.7);color:var(--ac);border:1px solid var(--inb);box-shadow:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.g{background:rgba(255,255,255,.08)}}
+button.d{background:linear-gradient(180deg,#f07474,#d64545);box-shadow:0 6px 16px rgba(214,69,69,.25)}
+.top{max-width:1000px;width:calc(100% - 24px);margin:12px auto 0;border-radius:28px;padding:20px 22px;background:radial-gradient(280px 130px at 92% 0,rgba(255,255,255,.38),transparent 70%),linear-gradient(135deg,#5a8cfb,#2457e6);box-shadow:0 14px 34px rgba(36,87,230,.35)}
+.top .in{padding:0}.top h1{font-size:22px;font-weight:700}.top .s{opacity:.9}
+.top button{background:rgba(255,255,255,.94);color:#1f57e0;box-shadow:none}
+.tabs{background:rgba(255,255,255,.55);border:1px solid var(--bd);border-radius:999px;padding:5px;gap:4px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs{background:rgba(255,255,255,.07)}}
+.tabs button{background:transparent;color:var(--tx);border:0;box-shadow:none;padding:9px 16px}
+.tabs button.on{background:linear-gradient(180deg,#3f77f4,#1f57e0);color:#fff;box-shadow:0 6px 14px rgba(31,87,224,.3)}
+.stats{gap:12px}.stat{padding:16px}.stat b{font-size:30px;font-weight:700}
+.stat:nth-child(2) b{color:#25a35a}.stat:nth-child(3) b{color:#f08a24}.stat:nth-child(4) b{color:#d4429a}
+.tile{padding:16px}.tile:hover{transform:translateY(-2px);border-color:var(--ac)}
+.chip{border-radius:999px;padding:3px 11px}
+.login{max-width:400px;margin:9vh auto;padding:30px}
+.login h2{font-size:24px}
+.login h2::before{content:"🎓";display:grid;place-items:center;width:58px;height:58px;border-radius:19px;background:linear-gradient(135deg,#6a9bff,#2457e6);font-size:28px;margin-bottom:16px;box-shadow:0 10px 22px rgba(36,87,230,.35)}
+.pc,.mk button{box-shadow:none;border-radius:12px;padding:6px 10px}
+.tb td:first-child,.tb th:first-child{background:var(--st)}
+details.card summary{cursor:pointer}
+@media print{body{background:#fff!important}.card{background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
+</head><body><div id="bn"></div><div id="app"><div class="wrap"><div class="card mu">Жүктелуде…</div></div></div>
 <script>
 const SEC=[
 {k:"pass",t:"Топ паспорты",ic:"🪪",f:["Оқушылар саны","Ұл балалар","Қыз балалар","Топ старостасы","Кабинет / аудитория","Куратор телефоны","Тобының ерекшеліктері, жетістіктері"]},
 {k:"soc",t:"Әлеуметтік паспорт",ic:"👪",f:["Көпбалалы отбасынан (саны, аты-жөні)","Толық емес отбасынан","Жетім / ата-анасының қамқорлығынсыз қалған","Мүмкіндігі шектеулі","Аз қамтылған отбасынан","Жатақханада тұратындар","Тәрбие тұрғысынан «тәуекел тобы»","Қосымша мәліметтер"]},
 {k:"att",t:"Қатысу",ic:"🙋",a:1},
-{k:"plan",t:"Апталық жоспар",ic:"🗓"},{k:"prot",t:"Хаттамалар",ic:"📝"},{k:"act",t:"Актілер",ic:"📄"},{k:"chk",t:"Технологиялық карта",ic:"✅"},{k:"ev",t:"Іс-шаралар",ic:"🎯"},{k:"rep",t:"Есептер",ic:"📊"}];
+{k:"prot",t:"Хаттамалар",ic:"📝"},{k:"act",t:"Актілер",ic:"📄"},{k:"chk",t:"Технологиялық карта",ic:"✅"},{k:"ev",t:"Іс-шаралар",ic:"🎯"},{k:"rep",t:"Есептер",ic:"📊"}];
 const SM=Object.fromEntries(SEC.map(x=>[x.k,x]));
 const DAYS=["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма"];
 const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
@@ -112,7 +150,7 @@ function dash(){
 function group(g){if(g.dept==="Жатақхана")tab="att";
   const adm=adminOn&&!head;
   app.innerHTML=hdr(esc(g.name)+" тобы",esc(g.dept||"")+(g.dept==="Жатақхана"?" · Тәрбиеші: ":" · Куратор: ")+esc(g.curator||""),(adminOn?`<button onclick="sel=null;edit=null;render()">← Барлық топтар</button>`:"")+`<button onclick="logout()">Шығу</button>`)+`<div class="wrap">
-  <div class="tabs noprint">${SEC.filter(x=>g.dept!=="Жатақхана"||x.a).map(x=>`<button class="${x.k===tab?"on":""}" onclick="tab='${x.k}';edit=null;render()">${x.ic} ${x.t}${cnt(g.id,x.k)&&!x.f&&!x.a?" · "+cnt(g.id,x.k):""}</button>`).join("")}</div>
+  <div class="tabs noprint">${SEC.filter(x=>g.dept==="Жатақхана"?x.a:!x.a).map(x=>`<button class="${x.k===tab?"on":""}" onclick="tab='${x.k}';edit=null;render()">${x.ic} ${x.t}${cnt(g.id,x.k)&&!x.f&&!x.a?" · "+cnt(g.id,x.k):""}</button>`).join("")}</div>
   ${SM[tab].a?attView(g):SM[tab].f?passForm(g):(edit?form():list(g))}
   ${edit||SM[tab].a?"":filesBlock(g)}
   ${adm?`<div class="row noprint" style="margin-top:20px"><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button><button class="d" onclick="delGroup('${g.id}')">Тобын жою</button><span class="mu">Логин: ${esc(g.login)}</span></div>`:""}</div>`;
@@ -168,7 +206,7 @@ const NP=g=>g.dept==="Жатақхана"?1:4;
 const SY={п:"✓",с:"С",б:"Б",а:"А",д:"Д"},PC={п:"p",с:"s",б:"b",а:"a",д:"d"},CY=[".","п","с","б","а","д"];
 const prs=(v,n)=>{if(!v)return Array(n).fill("");if(v.length===1)return Array(n).fill(v);return Array.from({length:n},(_,i)=>{const c=v[i]||".";return c==="."?"":c})};
 function dayStat(g,date){const L=stus(g),n=NP(g),mk=mmarks(g,date.slice(0,7))[date.slice(8)]||{};let p=0,a=0;L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д")p++;else if(c)a++}));return{n:L.length,p,a,u:L.length*n-p-a}}
-const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button><button class="${mode==="a"?"on":""}" onclick="mode='a';dash()">📁 Сабаққа қатысу</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
+const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
 function mpct(g,m){const L=stus(g),mk=mmarks(g,m),n=NP(g);let p=0,t=0;Object.values(mk).forEach(d=>L.forEach(x=>prs(d[x.id],n).forEach(c=>{if(c){t++;if(c==="п"||c==="д")p++}})));return t?Math.round(p/t*100)+"%":"–"}
 async function csvAll(){
   const rows=[["Топ","Куратор","Студент","Келді","Жоқ","Белгіленбеді","Айлық %"]];
