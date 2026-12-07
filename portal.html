@@ -167,7 +167,7 @@ function list(g){
 function item(r){
   const body=r.type==="plan"?DAYS.map((d,i)=>`<div class="day"><b>${d}</b><pre>${esc(r["d"+i])}</pre></div>`).join(""):`<pre>${esc(r.text)}</pre>`;
   return `<div class="card"><div class="row sp"><b>${esc(r.title||"Атаусыз")}</b><span class="mu">${esc(r.date||"")}</span></div>${body}
-  <div class="row noprint">${ro()?"":`<button class="g" onclick="editRec('${r.id}')">Өзгерту</button>`}<button class="g" onclick="window.print()">Басып шығару</button>${ro()?"":`<button class="d" onclick="delRec('${r.id}')">Жою</button>`}</div></div>`;
+  <div class="row noprint">${ro()?"":`<button class="g" onclick="editRec('${r.id}')">Өзгерту</button>`}${ro()?"":'<button class="g" onclick="window.print()">Басып шығару</button>'}${ro()?"":`<button class="d" onclick="delRec('${r.id}')">Жою</button>`}</div></div>`;
 }
 function newRec(){if(ro())return;edit={id:uid(),type:tab,title:"",date:new Date().toISOString().slice(0,10),text:""};render()}
 function editRec(id){if(ro())return;edit={...recs.find(r=>r.id===id)};render()}
@@ -181,7 +181,7 @@ function form(){
 function passForm(g){
   const x=SM[tab],r=recs.find(r=>r.id===g.id+"_"+tab)||{};
   return `<div class="card"><h2>${x.ic} ${x.t}</h2><div class="grid2">${x.f.map((f,i)=>`<div><label>${f}</label>${f.length>34||i===x.f.length-1?`<textarea id="p${i}" ${ro()?"disabled":""}>${esc(r["f"+i])}</textarea>`:`<input id="p${i}" ${ro()?"disabled":""} value="${esc(r["f"+i])}">`}</div>`).join("")}</div>
-  <div class="row noprint">${ro()?"":'<button onclick="savePass()">Сақтау</button>'}<button class="g" onclick="window.print()">Басып шығару</button>${r.updated?`<span class="mu">Соңғы өзгеріс: ${new Date(r.updated).toLocaleString("kk-KZ")}</span>`:""}</div></div>`;
+  <div class="row noprint">${ro()?"":'<button onclick="savePass()">Сақтау</button><button class="g" onclick="window.print()">Басып шығару</button>'}${r.updated?`<span class="mu">Соңғы өзгеріс: ${new Date(r.updated).toLocaleString("kk-KZ")}</span>`:""}</div></div>`;
 }
 async function savePass(){if(ro())return;
   const g=cur(),x=SM[tab],r={gid:g.id,type:tab,updated:Date.now()};
@@ -291,7 +291,7 @@ function b64(buf){let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function filesBlock(g){
   const l=recs.filter(r=>r.gid===g.id&&r.type==="file"&&r.sec===tab).sort((a,b)=>b.updated-a.updated);
-  return `<div class="card noprint"><h2>📎 Құжаттар (Word / PDF)</h2>${l.map(r=>`<div class="row sp" style="border-top:1px solid var(--bd);padding:6px 0"><span>${r.ext==="pdf"?"📕":"📘"} ${esc(r.name)} <span class="mu">${(r.size/1048576).toFixed(2)} МБ · ${new Date(r.updated).toLocaleDateString("kk-KZ")}</span></span><span class="row"><button class="g" onclick="dlFile('${r.id}')">Жүктеп алу</button>${ro()?"":`<button class="d" onclick="delFile('${r.id}')">Жою</button>`}</span></div>`).join("")||'<div class="mu">Файл жоқ</div>'}${ro()?"":'<label style="display:block;margin-top:10px">Жаңа файл қосу (.pdf немесе .docx)</label><input type="file" accept=".pdf,.docx" onchange="upFile(this)">'}</div>`;
+  return `<div class="card noprint"><h2>📎 Құжаттар (Word / PDF)</h2>${l.map(r=>`<div class="row sp" style="border-top:1px solid var(--bd);padding:6px 0"><span>${r.ext==="pdf"?"📕":"📘"} ${esc(r.name)} <span class="mu">${(r.size/1048576).toFixed(2)} МБ · ${new Date(r.updated).toLocaleDateString("kk-KZ")}</span></span><span class="row">${ro()?"":`<button class="g" onclick="dlFile('${r.id}')">Жүктеп алу</button>`}${ro()?"":`<button class="d" onclick="delFile('${r.id}')">Жою</button>`}</span></div>`).join("")||'<div class="mu">Файл жоқ</div>'}${ro()?"":'<label style="display:block;margin-top:10px">Жаңа файл қосу (.pdf немесе .docx)</label><input type="file" accept=".pdf,.docx" onchange="upFile(this)">'}</div>`;
 }
 async function upFile(inp){if(ro())return;
   const f=inp.files[0];if(!f)return;const g=cur(),ext=(f.name.split(".").pop()||"").toLowerCase();
@@ -308,7 +308,7 @@ async function upFile(inp){if(ro())return;
   }catch(e){alert("Жүктеу мүмкін болмады: "+(e.message||e.code))}
   render();
 }
-async function dlFile(id){
+async function dlFile(id){if(ro())return;
   const r=recs.find(x=>x.id===id);if(!r)return;
   try{
     let data;
