@@ -76,6 +76,10 @@ button.d{background:linear-gradient(180deg,#f07474,#d64545);box-shadow:0 6px 16p
 .pc,.mk button{box-shadow:none;border-radius:12px;padding:6px 10px}
 .tb td:first-child,.tb th:first-child{background:var(--st)}
 details.card summary{cursor:pointer}
+.lgc{height:54px;width:auto;background:#fff;border-radius:14px;padding:4px 8px}.lgt{width:48px;height:48px;border-radius:50%;background:#fff;object-fit:cover;flex:none}
+.hl{gap:14px;align-items:center;flex-wrap:nowrap}
+.lgrow{display:flex;align-items:center;gap:14px;margin-bottom:16px}.lgc2{height:66px;width:auto;border-radius:14px;background:#fff;padding:4px 8px}.lgt2{width:66px;height:66px;border-radius:50%;background:#fff;object-fit:cover}
+.login h2::before{display:none}
 @media print{body{background:#fff!important}.card{background:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head><body><div id="bn"></div><div id="app"><div class="wrap"><div class="card mu">Жүктелуде…</div></div></div>
@@ -99,7 +103,7 @@ function store(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setI
 function load(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
 const dormG=()=>groups.find(g=>g.dept==="Жатақхана"&&g.role!=="head"),reg=()=>groups.filter(g=>g.dept!=="Жатақхана"&&g.role!=="head"&&(!head||g.dept===head.dept));
 const cur=()=>me||(adminOn?(sel?groups.find(g=>g.id===sel):(mode==="d"?dormG():null)):null);
-const hdr=(t,s,btns)=>`<div class="top noprint"><div class="in row sp"><div><h1>${t}</h1><div class="s">${s}</div></div><div class="row">${btns}</div></div></div>`;
+const hdr=(t,s,btns)=>`<div class="top noprint"><div class="in row sp"><div class="row hl"><img class="lgc" src="logo-college.jpg" alt=""><div><h1>${t}</h1><div class="s">${s}</div></div></div><div class="row">${btns}<img class="lgt" src="logo-tarbie.jpg" alt=""></div></div></div>`;
 
 async function init(){
   try{db=await claude.use("db");user=await claude.use("user");isAdmin=user?await user.isOwner():false;canW=user?await user.can("data.write"):null}catch(e){}
@@ -130,7 +134,7 @@ function render(){
   if(adminOn&&!sel)return dash();
   const g=cur();
   if(!g){
-    app.innerHTML=`<div class="login card"><h2>Тәрбие жұмысы порталы</h2><div class="mu" style="margin-bottom:12px">Топ логині мен құпия сөзін енгізіңіз</div>
+    app.innerHTML=`<div class="login card"><div class="lgrow"><img class="lgc2" src="logo-college.jpg" alt=""><img class="lgt2" src="logo-tarbie.jpg" alt=""></div><h2>Тәрбие жұмысы порталы</h2><div class="mu" style="margin-bottom:12px">Топ логині мен құпия сөзін енгізіңіз</div>
     <label>Логин</label><input id="l" autocomplete="username"><label>Құпия сөз</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
     ${msg?`<div class="err">${msg}</div>`:""}<div class="row sp"><button onclick="login()">Кіру</button>${isAdmin?'<button class="g" onclick="openAdmin()">Әкімші</button>':""}</div></div>`;return}
   group(g);
@@ -206,7 +210,7 @@ const NP=g=>g.dept==="Жатақхана"?1:4;
 const SY={п:"✓",с:"С",б:"Б",а:"А",д:"Д"},PC={п:"p",с:"s",б:"b",а:"a",д:"d"},CY=[".","п","с","б","а","д"];
 const prs=(v,n)=>{if(!v)return Array(n).fill("");if(v.length===1)return Array(n).fill(v);return Array.from({length:n},(_,i)=>{const c=v[i]||".";return c==="."?"":c})};
 function dayStat(g,date){const L=stus(g),n=NP(g),mk=mmarks(g,date.slice(0,7))[date.slice(8)]||{};let p=0,a=0;L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д")p++;else if(c)a++}));return{n:L.length,p,a,u:L.length*n-p-a}}
-const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
+const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button><button class="${mode==="a"?"on":""}" onclick="mode='a';dash()">📁 Сабаққа қатысу</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
 function mpct(g,m){const L=stus(g),mk=mmarks(g,m),n=NP(g);let p=0,t=0;Object.values(mk).forEach(d=>L.forEach(x=>prs(d[x.id],n).forEach(c=>{if(c){t++;if(c==="п"||c==="д")p++}})));return t?Math.round(p/t*100)+"%":"–"}
 async function csvAll(){
   const rows=[["Топ","Куратор","Студент","Келді","Жоқ","Белгіленбеді","Айлық %"]];
