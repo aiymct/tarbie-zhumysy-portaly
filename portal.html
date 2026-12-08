@@ -4,6 +4,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="shim.js"></script>
 <script src="seed.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Тәрбие жұмысы порталы</title>
@@ -88,7 +89,7 @@ const LOGO_C="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAE5CAMAAACK6Uq1
 const SEC=[
 {k:"pass",t:"Топ паспорты",ic:"🪪",f:["Оқушылар саны","Ұл балалар","Қыз балалар","Топ старостасы","Кабинет / аудитория","Куратор телефоны","Тобының ерекшеліктері, жетістіктері"]},
 {k:"soc",t:"Әлеуметтік паспорт",ic:"👪",f:["Көпбалалы отбасынан (саны, аты-жөні)","Толық емес отбасынан","Жетім / ата-анасының қамқорлығынсыз қалған","Мүмкіндігі шектеулі","Аз қамтылған отбасынан","Жатақханада тұратындар","Тәрбие тұрғысынан «тәуекел тобы»","Қосымша мәліметтер"]},
-{k:"att",t:"Қатысу",ic:"🙋",a:1},
+{k:"att",t:"Сабаққа қатысу",ic:"📁",a:1},
 {k:"prot",t:"Хаттамалар",ic:"📝"},{k:"act",t:"Актілер",ic:"📄"},{k:"chk",t:"Технологиялық карта",ic:"✅"},{k:"ev",t:"Іс-шаралар",ic:"🎯"},{k:"rep",t:"Есептер",ic:"📊"}];
 const SM=Object.fromEntries(SEC.map(x=>[x.k,x]));
 const DAYS=["Дүйсенбі","Сейсенбі","Сәрсенбі","Бейсенбі","Жұма"];
@@ -140,7 +141,7 @@ function render(){
     ${msg?`<div class="err">${msg}</div>`:""}<div class="row sp"><button onclick="login()">Кіру</button>${isAdmin?'<button class="g" onclick="openAdmin()">Әкімші</button>':""}</div></div>`;return}
   group(g);
 }
-function dash(){
+function dash(){if(!head)fixGroups();
   const depts=[...new Set(reg().map(g=>g.dept||"Бөлімсіз"))];
   const filled=reg().filter(g=>cnt(g.id,"pass")&&cnt(g.id,"soc")).length;
   const ql=q.toLowerCase();
@@ -148,17 +149,17 @@ function dash(){
   app.innerHTML=hdr(head?"Бөлім меңгерушісі":"Әкімші панелі",head?esc(head.dept)+" · "+esc(head.curator||""):"Барлық топтар бойынша тәрбие жұмысы",`<button onclick="logout()">Шығу</button>`)+`<div class="wrap">
   <div class="stats"><div class="stat"><b>${reg().length}</b>топ</div><div class="stat"><b>${depts.length}</b>бөлім</div><div class="stat"><b>${recs.length}</b>жазба</div><div class="stat"><b>${filled}/${reg().length}</b>паспорты толған топ</div></div>
   ${nav()}
-  ${mode==="a"?attCard():mode==="d"?dormView():""}<div style="${mode!=="g"?"display:none":""}"><input id="qs" placeholder="🔍 Топ немесе куратор бойынша іздеу…" value="${esc(q)}" oninput="q=this.value;const p=this.selectionStart;dash();const e=$('#qs');e.focus();e.setSelectionRange(p,p)">
+  ${mode==="a"?attCard():mode==="d"?dormView():mode==="w"&&!head?workView():""}<div style="${mode!=="g"?"display:none":""}"><input id="qs" placeholder="🔍 Топ немесе куратор бойынша іздеу…" value="${esc(q)}" oninput="q=this.value;const p=this.selectionStart;dash();const e=$('#qs');e.focus();e.setSelectionRange(p,p)">
   ${depts.map(dp=>{const l=reg().filter(g=>(g.dept||"Бөлімсіз")===dp&&match(g)).sort((a,b)=>a.name.localeCompare(b.name));return l.length?`<h3>${esc(dp)} · ${l.length} топ</h3><div class="tiles">${l.map(g=>`<div class="tile" onclick="openGroup('${g.id}')"><b>${esc(g.name)}</b><div class="mu">${esc(g.curator||"")}</div><div>${SEC.map(x=>`<span class="chip ${cnt(g.id,x.k)?"":"z"}" title="${x.t}">${x.ic} ${cnt(g.id,x.k)}</span>`).join("")}<span class="chip ${recs.some(r=>r.gid===g.id&&r.type==="file")?"":"z"}" title="Файлдар">📎 ${recs.filter(r=>r.gid===g.id&&r.type==="file").length}</span></div></div>`).join("")}</div>`:""}).join("")}
   ${head?"":(window.SEED&&window.SEED.length&&groups.length<window.SEED.length?`<div class="card" style="margin-top:18px"><b>Кестеден топтарды жүктеу</b><div class="mu">Нұсқаулықтағы ${window.SEED.length} топ пен меңгерушіні қосу (бар логиндер өткізіледі)</div><button onclick="importSeed()" style="margin-top:8px">Импорттау</button></div>`:"")+headCard()+`<details class="card" style="margin-top:18px"><summary><b>+ Жаңа топ қосу</b></summary><div style="margin-top:10px"><div class="grid2"><div><label>Топ атауы</label><input id="a_n"></div><div><label>Бөлім</label><input id="a_d" list="dl"><datalist id="dl">${depts.map(d=>`<option value="${esc(d)}">`).join("")}</datalist></div><div><label>Куратор</label><input id="a_c"></div><div><label>Логин</label><input id="a_l"></div><div><label>Құпия сөз</label><input id="a_p"></div></div><button onclick="addGroup()">Қосу</button></div></details>`}</div></div>`;
 }
 function group(g){if(g.dept==="Жатақхана")tab="att";
   const adm=adminOn&&!head;
   app.innerHTML=hdr(esc(g.name)+" тобы",esc(g.dept||"")+(g.dept==="Жатақхана"?" · Тәрбиеші: ":" · Куратор: ")+esc(g.curator||""),(adminOn?`<button onclick="sel=null;edit=null;render()">← Барлық топтар</button>`:"")+`<button onclick="logout()">Шығу</button>`)+`<div class="wrap">
-  <div class="tabs noprint">${SEC.filter(x=>g.dept==="Жатақхана"?x.a:!x.a).map(x=>`<button class="${x.k===tab?"on":""}" onclick="tab='${x.k}';edit=null;render()">${x.ic} ${x.t}${cnt(g.id,x.k)&&!x.f&&!x.a?" · "+cnt(g.id,x.k):""}</button>`).join("")}</div>
+  <div class="tabs noprint">${SEC.filter(x=>g.dept==="Жатақхана"?x.a:(x.a?!!me:true)).map(x=>`<button class="${x.k===tab?"on":""}" onclick="tab='${x.k}';edit=null;render()">${x.ic} ${x.t}${cnt(g.id,x.k)&&!x.f&&!x.a?" · "+cnt(g.id,x.k):""}</button>`).join("")}</div>
   ${SM[tab].a?attView(g):SM[tab].f?passForm(g):(edit?form():list(g))}
   ${edit||SM[tab].a?"":filesBlock(g)}
-  ${adm?`<div class="row noprint" style="margin-top:20px"><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button><button class="d" onclick="delGroup('${g.id}')">Тобын жою</button><span class="mu">Логин: ${esc(g.login)}</span></div>`:""}</div>`;
+  ${adm?`<div class="row noprint" style="margin-top:20px"><button class="g" onclick="editG('${g.id}','name')">Атауын өзгерту</button><button class="g" onclick="editG('${g.id}','curator')">Кураторды өзгерту</button><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button><button class="d" onclick="delGroup('${g.id}')">Тобын жою</button><span class="mu">Логин: ${esc(g.login)}</span></div>`:""}</div>`;
 }
 function list(g){
   const l=recs.filter(r=>r.gid===g.id&&r.type===tab).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
@@ -211,7 +212,7 @@ const NP=g=>g.dept==="Жатақхана"?1:4;
 const SY={п:"✓",с:"С",б:"Б",а:"А",д:"Д"},PC={п:"p",с:"s",б:"b",а:"a",д:"d"},CY=[".","п","с","б","а","д"];
 const prs=(v,n)=>{if(!v)return Array(n).fill("");if(v.length===1)return Array(n).fill(v);return Array.from({length:n},(_,i)=>{const c=v[i]||".";return c==="."?"":c})};
 function dayStat(g,date){const L=stus(g),n=NP(g),mk=mmarks(g,date.slice(0,7))[date.slice(8)]||{};let p=0,a=0;L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д")p++;else if(c)a++}));return{n:L.length,p,a,u:L.length*n-p-a}}
-const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button><button class="${mode==="a"?"on":""}" onclick="mode='a';dash()">📁 Сабаққа қатысу</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button>`}</div>`;
+const nav=()=>`<div class="tabs noprint"><button class="${mode==="g"?"on":""}" onclick="mode='g';dash()">📁 Топтар</button><button class="${mode==="a"?"on":""}" onclick="mode='a';dash()">📁 Сабаққа қатысу</button>${head?"":`<button class="${mode==="d"?"on":""}" onclick="mode='d';dash()">📁 Жатақхана</button><button class="${mode==='w'?'on':''}" onclick="mode='w';dash()">📁 Тәрбие жұмысы</button>`}</div>`;
 function mpct(g,m){const L=stus(g),mk=mmarks(g,m),n=NP(g);let p=0,t=0;Object.values(mk).forEach(d=>L.forEach(x=>prs(d[x.id],n).forEach(c=>{if(c){t++;if(c==="п"||c==="д")p++}})));return t?Math.round(p/t*100)+"%":"–"}
 async function csvAll(){
   const rows=[["Топ","Куратор","Студент","Келді","Жоқ","Белгіленбеді","Айлық %"]];
@@ -235,13 +236,40 @@ function dormView(){
   const g=dormG();if(!g)return '<div class="card mu">Жатақхана тобы табылмады</div>';
   return `<div class="card noprint"><div class="row sp"><span>🏠 <b>${esc(g.name)}</b> · Тәрбиеші: ${esc(g.curator||"")} · логин: ${esc(g.login)}</span><button class="g" onclick="resetPw('${g.id}')">Құпия сөзді өзгерту</button></div></div>`+attView(g);
 }
+let aper="d";
+const PL={d:"Күндік",w:"Апталық",m:"Айлық"};
+function pdates(k=aper){const d=new Date(adate+"T00:00:00");
+  if(k==="d")return[adate];
+  if(k==="w"){const s0=new Date(d);s0.setDate(d.getDate()-(d.getDay()+6)%7);return Array.from({length:6},(_,i)=>{const x=new Date(s0);x.setDate(s0.getDate()+i);return iso(x)})}
+  const y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate();return Array.from({length:n},(_,i)=>iso(new Date(y,m,i+1)))}
+function perStat(g,ds){const L=stus(g),n=NP(g);let p=0,a=0,days=0;
+  ds.forEach(dt=>{const mk=mmarks(g,dt.slice(0,7))[dt.slice(8)];if(!mk)return;let any=false;
+    L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д"){p++;any=true}else if(c){a++;any=true}}));if(any)days++});
+  return{n:L.length,p,a,days,pc:p+a?Math.round(p/(p+a)*100):null}}
+const attRows=ds=>reg().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>({g,...perStat(g,ds)}));
 function attCard(){
-  const rows=reg().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>({g,...dayStat(g,adate)}));
-  const T=rows.reduce((t,r)=>({n:t.n+r.n,p:t.p+r.p,a:t.a+r.a}),{n:0,p:0,a:0});
-  return `<div class="card"><h2>📁 Сабаққа қатысу</h2><div><label>Күні</label><input type="date" value="${adate}" onchange="adate=this.value||adate;dash()" style="max-width:200px">
-  <div class="row" style="margin-bottom:8px"><span class="chip">Студент: ${T.n}</span><span class="chip z">Цифрлар пар бойынша (күніне 4 пар)</span><span class="chip">Келді: ${T.p}</span><span class="chip">Жоқ: ${T.a}</span><span class="chip z">Қатысу: ${T.p+T.a?Math.round(T.p/(T.p+T.a)*100):"–"}%</span><button class="g" onclick="csvAll()">CSV</button><button class="g" onclick="window.print()">Басып шығару</button></div>
-  <div style="overflow-x:auto"><table class="tb"><tr><th>Топ</th><th>Куратор</th><th>Студент</th><th>Келді (пар)</th><th>Жоқ (пар)</th><th>Белгіленбеді (пар)</th><th>Айлық %</th></tr>
-  ${rows.map(r=>`<tr class="${r.n&&r.u?"bad":""}"><td><a href="#" onclick="event.preventDefault();sel='${r.g.id}';tab='att';edit=null;render()">${esc(r.g.name)}</a></td><td style="text-align:left">${esc(r.g.curator||"")}</td><td>${r.n||"тізім жоқ"}</td><td>${r.p}</td><td>${r.a}</td><td>${r.n?r.u:""}</td><td>${mpct(r.g,adate.slice(0,7))}</td></tr>`).join("")}</table></div></div></div>`;
+  const ds=pdates(),rows=attRows(ds),miss=rows.filter(r=>!r.n||!r.days);
+  const T=rows.reduce((t,r)=>({p:t.p+r.p,a:t.a+r.a,n:t.n+r.n}),{p:0,a:0,n:0});
+  const lab=aper==="d"?adate:aper==="w"?ds[0]+" — "+ds[ds.length-1]:adate.slice(0,7);
+  return `<div class="card"><h2>📁 Сабаққа қатысу</h2>
+  <div class="row noprint" style="margin-bottom:8px">${["d","w","m"].map(k=>`<button class="${aper===k?"":"g"}" onclick="aper='${k}';dash()">${PL[k]}</button>`).join("")}<input type="date" value="${adate}" onchange="adate=this.value||adate;dash()" style="max-width:180px;margin:0"><button class="g" onclick="xlsxAll()">Excel</button><button class="g" onclick="window.print()">Басып шығару</button></div>
+  <div class="row" style="margin-bottom:8px"><span class="chip">${PL[aper]} есеп: ${lab}</span><span class="chip">Студент: ${T.n}</span><span class="chip">Келді: ${T.p} пар</span><span class="chip">Жоқ: ${T.a} пар</span><span class="chip z">Қатысу: ${T.p+T.a?Math.round(T.p/(T.p+T.a)*100)+"%":"–"}</span></div>
+  ${miss.length?`<div class="card" style="border-color:#d99a00"><b>⚠️ Толтырмаған кураторлар (${miss.length}/${rows.length})</b><div class="mu" style="margin-top:6px">${miss.map(r=>esc(r.g.name)+" — "+esc(r.g.curator||"")+(r.n?"":" (студент тізімі жоқ)")).join("<br>")}</div></div>`:'<div class="chip" style="margin-bottom:8px">✅ Барлық куратор толтырды</div>'}
+  <div style="overflow-x:auto"><table class="tb"><tr><th>Топ</th><th>Куратор</th><th>Студент</th><th>Келді (пар)</th><th>Жоқ (пар)</th><th>Белгіленген күн</th><th>Қатысу %</th></tr>
+  ${rows.map(r=>`<tr class="${!r.n||!r.days?"bad":""}"><td><a href="#" onclick="event.preventDefault();sel='${r.g.id}';tab='att';edit=null;render()">${esc(r.g.name)}</a></td><td style="text-align:left">${esc(r.g.curator||"")}</td><td>${r.n||"тізім жоқ"}</td><td>${r.p}</td><td>${r.a}</td><td>${r.days}</td><td>${r.pc==null?"–":r.pc+"%"}</td></tr>`).join("")}</table></div></div>`;
+}
+async function dlBook(sheets,name){
+  let data,fn;
+  if(window.XLSX){const wb=XLSX.utils.book_new();sheets.forEach(([n,r])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),String(n).replace(/[\\\/?*:\[\]]/g,"-").slice(0,31)));
+    data=new Blob([XLSX.write(wb,{bookType:"xlsx",type:"array"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});fn=name+".xlsx"}
+  else{data="\ufeff"+sheets[0][1].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");fn=name+".csv"}
+  try{const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу қолжетімсіз");await dl.save({filename:fn,data})}catch(e){if(e&&e.code!=="declined")alert(e.message||e.code)}
+}
+async function xlsxAll(){
+  const H=["Топ","Куратор","Студент","Келді (пар)","Жоқ (пар)","Белгіленген күн","Қатысу %"];
+  const mk=k=>[H,...attRows(pdates(k)).map(r=>[r.g.name,r.g.curator||"",r.n,r.p,r.a,r.days,r.pc==null?"":r.pc])];
+  const miss=attRows(pdates(aper)).filter(r=>!r.n||!r.days).map(r=>[r.g.name,r.g.curator||"",r.n?"Белгі жоқ":"Студент тізімі жоқ"]);
+  await dlBook([["Күндік "+adate,mk("d")],["Апталық",mk("w")],["Айлық "+adate.slice(0,7),mk("m")],["Толтырмағандар",[["Топ","Куратор","Себебі"],...miss]]],"qatysu_"+adate);
 }
 function attView(g){
   const L=stus(g),n=NP(g),dorm=n===1,m=adate.slice(0,7),mk=mmarks(g,m),day=adate.slice(8);
@@ -257,7 +285,7 @@ function attView(g){
   ${dorm?"":`<div class="row sp mu"><span>Студент</span><span class="pcs">${[1,2,3,4].map(i=>`<span style="min-width:40px;text-align:center">${i}-пар</span>`).join("")}</span></div>`}
   ${L.map((x,i)=>`<div class="row sp" data-r="${x.id}" style="border-top:1px solid var(--bd);padding:5px 0"><span>${i+1}. ${esc(x.n)}</span>${mark(x)}</div>`).join("")}
   <div class="row" style="margin-top:10px"><button onclick="saveAtt()">Сақтау</button></div>`:'<div class="mu">Алдымен студенттер тізімін енгізіңіз (төменде).</div>'}</div>`}
-  ${L.length?`<div class="card"><div class="row sp noprint"><h2 style="margin:0">Айлық кесте</h2><span class="row"><input type="month" value="${m}" onchange="adate=this.value+'-01';render()" style="margin:0;width:auto"><button class="g" onclick="csvAtt()">CSV</button><button class="g" onclick="window.print()">Басып шығару</button></span></div>
+  ${L.length?`<div class="card"><div class="row sp noprint"><h2 style="margin:0">Айлық кесте</h2><span class="row"><input type="month" value="${m}" onchange="adate=this.value+'-01';render()" style="margin:0;width:auto"><button class="g" onclick="csvAtt(1)">Excel</button><button class="g" onclick="csvAtt()">CSV</button><button class="g" onclick="window.print()">Басып шығару</button></span></div>
   <div style="overflow-x:auto;margin-top:10px"><table class="tb"><tr><th>Студент</th>${days.map(d=>`<th>${+d}</th>`).join("")}<th>Б</th><th>С</th><th>А</th><th>Д</th><th>%</th></tr>
   ${L.map(x=>{const t=st(x);return `<tr><td>${esc(x.n)}</td>${days.map(d=>{const ps=prs((mk[d]||{})[x.id],n);const same=ps.every(c=>c===ps[0]);const v=same?(ps[0]?SY[ps[0]]:""):ps.map(c=>c?SY[c]:"·").join("");return `<td class="${ps.includes("б")?"bad":""}" style="${same?"":"font-size:10px"}">${v}</td>`}).join("")}<td>${t.b}</td><td>${t.c}</td><td>${t.a}</td><td>${t.dd}</td><td>${t.t?Math.round(t.p/t.t*100):"–"}</td></tr>`}).join("")}</table></div>${dorm?"":'<div class="mu">Б, С, А, Д бағандары пар санымен есептеледі. Д (дуалды оқыту) қатысу пайызына қатысты болып есептеледі. Бір күнде әр пар жеке көрсетіледі (мысалы, ✓✓Б✓).</div>'}</div>`:""}
   ${ro()?"":`<details class="card noprint" ${L.length?"":"open"}><summary><b>👥 Студенттер тізімі (${L.length})</b></summary><div style="margin-top:10px"><label>Әр жолға бір студент (Excel-ден көшіріп қоюға болады)</label><textarea id="stl" style="min-height:180px">${esc(L.map(x=>x.n).join("\n"))}</textarea><button onclick="saveStu()">Тізімді сақтау</button></div></details>`}`;
@@ -277,15 +305,90 @@ async function saveStu(){if(ro())return;
   const list=names.map(n=>({id:(old.find(o=>o.n===n)||{}).id||uid(),n}));
   try{await db.collection("records").doc(g.id+"_stu").set({gid:g.id,type:"stu",list,updated:Date.now()});alert("Тізім сақталды")}catch(e){alert("Сақтау мүмкін болмады: "+e.message)}
 }
-async function csvAtt(){
+async function csvAtt(xl){
   const g=cur(),L=stus(g),n=NP(g),m=adate.slice(0,7),mk=mmarks(g,m),nd=new Date(+m.slice(0,4),+m.slice(5),0).getDate();
   const days=Array.from({length:nd},(_,i)=>String(i+1).padStart(2,"0"));
   const rows=[["Студент",...days.map(d=>+d),"Б","С","А","Д","%"]];
   L.forEach(x=>{let p=0,b=0,c=0,a=0,dd=0,t=0;const cells=days.map(d=>{const ps=prs((mk[d]||{})[x.id],n);ps.forEach(v=>{if(v){t++;if(v==="п")p++;else if(v==="д"){p++;dd++}else if(v==="б")b++;else if(v==="с")c++;else a++}});return ps.map(v=>v==="п"?"+":v?v.toUpperCase():"·").join("")});rows.push([x.n,...cells,b,c,a,dd,t?Math.round(p/t*100):""])});
+  if(xl)return dlBook([["Қатысу",rows]],"qatysu_"+g.name+"_"+m);
   const csv="\ufeff"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
   try{const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу қолжетімсіз");await dl.save({filename:"qatysu_"+g.name+"_"+m+".csv",data:csv})}catch(e){if(e&&e.code!=="declined")alert(e.message||e.code)}
 }
 
+const WC=[["plan","📅","Жылдық тәрбие жұмысының жоспары"],["ev","🎯","Өткізілген іс-шаралар туралы анықтамалар"],["prev","🛡","Профилактикалық жұмыстар"],["ord","📜","Бұйрықтар мен нормативтік құжаттар"],["media","🖼","Фото және бейнематериалдар"],["crep","👥","Топ жетекшілерінің есептері"],["fin","📈","Айлық, тоқсандық және жылдық қорытынды есептер"]];
+const MN=["Қаңтар","Ақпан","Наурыз","Сәуір","Мамыр","Маусым","Шілде","Тамыз","Қыркүйек","Қазан","Қараша","Желтоқсан"];
+const ayear=()=>{const d=new Date(),y=d.getMonth()>=8?d.getFullYear():d.getFullYear()-1;return y+"-"+(y+1)};
+let wf={cat:"",year:"",month:"",dept:"",grp:"",q:""},wed=null,wfile=null;
+const wcat=k=>WC.find(c=>c[0]===k)||["","📁",""];
+function workView(){
+  const all=recs.filter(r=>r.type==="wdoc"),depts=[...new Set(reg().map(g=>g.dept))].filter(Boolean),years=[...new Set([ayear(),...all.map(r=>r.year)].filter(Boolean))].sort().reverse();
+  const ql=wf.q.toLowerCase();
+  const l=all.filter(r=>(!wf.cat||r.cat===wf.cat)&&(!wf.year||r.year===wf.year)&&(!wf.month||String(r.month)===wf.month)&&(!wf.dept||r.dept===wf.dept)&&(!wf.grp||r.grp===wf.grp)&&(!ql||((r.title||"")+" "+(r.note||"")).toLowerCase().includes(ql))).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const op=(v,t,c)=>`<option value="${esc(v)}" ${String(c)===String(v)?"selected":""}>${esc(t)}</option>`;
+  const gl=reg().filter(g=>!wf.dept||g.dept===wf.dept).map(g=>g.name).sort();
+  return `<div class="card"><div class="row sp"><h2 style="margin:0">📁 Тәрбие жұмысы</h2><button onclick="wnew()">+ Құжат қосу</button></div>
+  <div class="row" style="margin:10px 0">${[["","Барлығы"],...WC.map(c=>[c[0],c[1]+" "+c[2]])].map(([k,t])=>`<button class="${wf.cat===k?"":"g"}" onclick="wf.cat='${k}';dash()">${t}${k?" · "+all.filter(r=>r.cat===k).length:" · "+all.length}</button>`).join("")}</div>
+  <div class="grid2"><div><label>Оқу жылы</label><select onchange="wf.year=this.value;dash()"><option value="">Барлығы</option>${years.map(y=>op(y,y,wf.year)).join("")}</select></div>
+  <div><label>Ай</label><select onchange="wf.month=this.value;dash()"><option value="">Барлығы</option>${MN.map((m,i)=>op(i+1,m,wf.month)).join("")}</select></div>
+  <div><label>Бөлім</label><select onchange="wf.dept=this.value;wf.grp='';dash()"><option value="">Барлығы</option>${depts.map(d=>op(d,d,wf.dept)).join("")}</select></div>
+  <div><label>Топ</label><select onchange="wf.grp=this.value;dash()"><option value="">Барлығы</option>${gl.map(g=>op(g,g,wf.grp)).join("")}</select></div></div>
+  <label>Іздеу</label><input value="${esc(wf.q)}" placeholder="Атауы немесе сипаттамасы бойынша" onchange="wf.q=this.value;dash()"></div>
+  ${wed?wform(depts):""}
+  ${l.length?l.map(r=>`<div class="card"><div class="row sp"><b>${wcat(r.cat)[1]} ${esc(r.title)}</b><span class="mu">${esc(r.year||"")}${r.month?" · "+MN[r.month-1]:""}</span></div>
+  <div class="row" style="margin:6px 0"><span class="chip z">${esc(wcat(r.cat)[2])}</span>${r.dept?`<span class="chip z">${esc(r.dept)}</span>`:""}${r.grp?`<span class="chip z">${esc(r.grp)}</span>`:""}${r.fname?`<span class="chip">📎 ${esc(r.fname)} · ${(r.fsize/1048576).toFixed(2)} МБ</span>`:""}</div>
+  ${r.note?`<pre>${esc(r.note)}</pre>`:""}<div class="row noprint">${r.fid||/^https?:\/\//i.test(r.link||"")?`<button class="g" onclick="wview('${r.id}')">Қарау</button>`:""}${r.fid?`<button class="g" onclick="wdl('${r.id}')">Жүктеп алу</button>`:""}<button class="g" onclick="wedit('${r.id}')">Өзгерту</button><button class="d" onclick="wdel('${r.id}')">Жою</button></div></div>`).join(""):'<div class="card mu">Құжат табылмады</div>'}`;
+}
+function wform(depts){
+  const op=(v,t,c)=>`<option value="${esc(v)}" ${String(c)===String(v)?"selected":""}>${esc(t)}</option>`;
+  const gl=reg().filter(g=>!wed.dept||g.dept===wed.dept).map(g=>g.name).sort();
+  return `<div class="card" style="border-color:var(--ac)"><h2>${wed.fid||wed.title?"Құжатты өңдеу":"Жаңа құжат"}</h2><div class="grid2">
+  <div><label>Бөлім (рубрика)</label><select onchange="wed.cat=this.value">${WC.map(c=>op(c[0],c[2],wed.cat)).join("")}</select></div>
+  <div><label>Атауы</label><input value="${esc(wed.title)}" oninput="wed.title=this.value"></div>
+  <div><label>Оқу жылы</label><input value="${esc(wed.year)}" oninput="wed.year=this.value" placeholder="2026-2027"></div>
+  <div><label>Ай</label><select onchange="wed.month=this.value"><option value="">—</option>${MN.map((m,i)=>op(i+1,m,wed.month)).join("")}</select></div>
+  <div><label>Оқу бөлімі</label><select onchange="wed.dept=this.value;wed.grp='';dash()"><option value="">—</option>${depts.map(d=>op(d,d,wed.dept)).join("")}</select></div>
+  <div><label>Топ</label><select onchange="wed.grp=this.value"><option value="">—</option>${gl.map(g=>op(g,g,wed.grp)).join("")}</select></div></div>
+  <label>Сипаттама</label><textarea oninput="wed.note=this.value">${esc(wed.note)}</textarea>
+  <label>Сілтеме (бейне, Google Drive, т.б.)</label><input value="${esc(wed.link)}" oninput="wed.link=this.value" placeholder="https://...">
+  <label>Файл (PDF, Word, Excel, сурет · 3 МБ дейін)</label><input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" onchange="wfile=this.files[0]||null">
+  ${wed.fname?`<div class="mu">Қазіргі файл: ${esc(wed.fname)} (жаңасын таңдасаңыз ауыстырылады)</div>`:""}
+  <div class="row" style="margin-top:10px"><button onclick="wsave()">Сақтау</button><button class="g" onclick="wed=null;wfile=null;dash()">Болдырмау</button></div></div>`;
+}
+const wnew=()=>{wed={id:uid(),cat:wf.cat||"plan",title:"",year:wf.year||ayear(),month:wf.month||"",dept:wf.dept||"",grp:wf.grp||"",note:"",link:""};wfile=null;dash()};
+const wedit=id=>{wed={...recs.find(r=>r.id===id)};wfile=null;dash();scrollTo(0,0)};
+async function wsave(){
+  const r={...wed};if(!(r.title||"").trim())return alert("Атауын енгізіңіз");
+  if(r.link&&!/^https?:\/\//i.test(r.link))return alert("Сілтеме http:// немесе https:// деп басталуы керек");
+  const id=r.id;delete r.id;r.type="wdoc";r.gid="_work";r.updated=Date.now();
+  try{
+    if(wfile){
+      if(wfile.size>MAXW)throw new Error("Файл 3 МБ-тан үлкен");
+      for(let i=0;i<(r.n||0);i++)await db.collection("chunks").doc(r.fid+"_"+i).delete();
+      const fid=uid(),s0=b64(await wfile.arrayBuffer()),n=Math.ceil(s0.length/CH);
+      for(let i=0;i<n;i++)await db.collection("chunks").doc(fid+"_"+i).set({fid,gid:"_work",i,d:s0.slice(i*CH,(i+1)*CH)});
+      Object.assign(r,{fid,n,fname:wfile.name,fsize:wfile.size});
+    }
+    await db.collection("records").doc(id).set(r);wed=null;wfile=null;
+  }catch(e){alert("Сақтау мүмкін болмады: "+(e.message||e.code))}
+  dash();
+}
+async function wblob(r,t){const sn=await db.collection("chunks").where("fid","==",r.fid).get();return new Blob([unb64(sn.docs.map(d=>d.data()).sort((a,b)=>a.i-b.i).map(c=>c.d).join(""))],{type:t||"application/octet-stream"})}
+const MT={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png"};
+async function wview(id){const r=recs.find(x=>x.id===id);if(!r)return;
+  if(!r.fid){if(/^https?:\/\//i.test(r.link||""))window.open(r.link,"_blank","noopener");return}
+  const ext=(r.fname.split(".").pop()||"").toLowerCase();if(!MT[ext])return wdl(id);
+  const w=window.open("","_blank");try{const b=await wblob(r,MT[ext]);if(w)w.location=URL.createObjectURL(b)}catch(e){if(w)w.close();alert(e.message)}}
+async function wdl(id){const r=recs.find(x=>x.id===id);if(!r||!r.fid)return;
+  try{const dl=await claude.use("downloads");if(!dl)return alert("Жүктеп алу қолжетімсіз");await dl.save({filename:r.fname,data:await wblob(r)})}catch(e){if(e&&e.code!=="declined")alert(e.message||e.code)}}
+async function wdel(id){const r=recs.find(x=>x.id===id);if(!r||!confirm("Құжатты жою керек пе?"))return;
+  try{for(let i=0;i<(r.n||0);i++)await db.collection("chunks").doc(r.fid+"_"+i).delete();await db.collection("records").doc(id).delete()}catch(e){alert(e.message)}}
+async function editG(id,k){const g=groups.find(x=>x.id===id),v=prompt(k==="name"?"Топ атауы:":"Куратор аты-жөні:",g[k]||"");if(!v||!v.trim())return;try{await db.collection("groups").doc(id).update({[k]:v.trim()})}catch(e){alert(e.message)}}
+let _fx=0;
+const nz=s=>String(s||"").toUpperCase().replace(/[BTCKXHAEOPM]/g,c=>({B:"В",T:"Т",C:"С",K:"К",X:"Х",H:"Н",A:"А",E:"Е",O:"О",P:"Р",M:"М"}[c])).replace(/[–—−\s]/g,"-").replace(/-+/g,"-");
+async function fixGroups(){if(_fx||!groups.length||head)return;_fx=1;
+  try{for(const g of groups){const n=nz(g.name);
+    if(n==="ВС-353")await db.collection("groups").doc(g.id).update({name:"ВТ-353"});
+    if(n==="ВТ-257"&&g.curator!=="Сыдыкова Акмарал Толеухановна")await db.collection("groups").doc(g.id).update({curator:"Сыдыкова Акмарал Толеухановна"})}}catch(e){console.error(e)}}
 const MAXW=3*1024*1024,CH=150000;
 function b64(buf){let s="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function unb64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
