@@ -246,7 +246,8 @@ function perStat(g,ds){const L=stus(g),n=NP(g);let p=0,a=0,days=0;
   ds.forEach(dt=>{const mk=mmarks(g,dt.slice(0,7))[dt.slice(8)];if(!mk)return;let any=false;
     L.forEach(x=>prs(mk[x.id],n).forEach(c=>{if(c==="п"||c==="д"){p++;any=true}else if(c){a++;any=true}}));if(any)days++});
   return{n:L.length,p,a,days,pc:p+a?Math.round(p/(p+a)*100):null}}
-const attRows=ds=>reg().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>({g,...perStat(g,ds)}));
+const attRows=ds=>[...reg().slice().sort((a,b)=>a.name.localeCompare(b.name)),...(head?[]:[dormG()].filter(Boolean))].map(g=>({g,...perStat(g,ds)}));
+function lastMark(){let b="";recs.forEach(r=>{if(r.type==="att"&&r.marks)Object.entries(r.marks).forEach(([d,v])=>{if(v&&Object.keys(v).length){const k=r.month+"-"+d;if(k>b)b=k}})});return b}
 function attCard(){
   const ds=pdates(),rows=attRows(ds),miss=rows.filter(r=>!r.n||!r.days);
   const T=rows.reduce((t,r)=>({p:t.p+r.p,a:t.a+r.a,n:t.n+r.n}),{p:0,a:0,n:0});
@@ -254,6 +255,7 @@ function attCard(){
   return `<div class="card"><h2>📁 Сабаққа қатысу</h2>
   <div class="row noprint" style="margin-bottom:8px">${["d","w","m"].map(k=>`<button class="${aper===k?"":"g"}" onclick="aper='${k}';dash()">${PL[k]}</button>`).join("")}<input type="date" value="${adate}" onchange="adate=this.value||adate;dash()" style="max-width:180px;margin:0"><button class="g" onclick="xlsxAll()">Excel</button><button class="g" onclick="window.print()">Басып шығару</button></div>
   <div class="row" style="margin-bottom:8px"><span class="chip">${PL[aper]} есеп: ${lab}</span><span class="chip">Студент: ${T.n}</span><span class="chip">Келді: ${T.p} пар</span><span class="chip">Жоқ: ${T.a} пар</span><span class="chip z">Қатысу: ${T.p+T.a?Math.round(T.p/(T.p+T.a)*100)+"%":"–"}</span></div>
+  ${(()=>{const lm=lastMark();return lm&&!T.p&&!T.a?`<div class="card" style="border-color:#d99a00">Таңдалған кезеңде белгі жоқ. Соңғы белгі: <b>${lm}</b> <button class="g" onclick="adate='${lm}';dash()">Сол күнге өту</button></div>`:lm?`<div class="mu" style="margin-bottom:6px">Соңғы белгі: ${lm}</div>`:""})()}
   ${miss.length?`<div class="card" style="border-color:#d99a00"><b>⚠️ Толтырмаған кураторлар (${miss.length}/${rows.length})</b><div class="mu" style="margin-top:6px">${miss.map(r=>esc(r.g.name)+" — "+esc(r.g.curator||"")+(r.n?"":" (студент тізімі жоқ)")).join("<br>")}</div></div>`:'<div class="chip" style="margin-bottom:8px">✅ Барлық куратор толтырды</div>'}
   <div style="overflow-x:auto"><table class="tb"><tr><th>Топ</th><th>Куратор</th><th>Студент</th><th>Келді (пар)</th><th>Жоқ (пар)</th><th>Белгіленген күн</th><th>Қатысу %</th></tr>
   ${rows.map(r=>`<tr class="${!r.n||!r.days?"bad":""}"><td><a href="#" onclick="event.preventDefault();sel='${r.g.id}';tab='att';edit=null;render()">${esc(r.g.name)}</a></td><td style="text-align:left">${esc(r.g.curator||"")}</td><td>${r.n||"тізім жоқ"}</td><td>${r.p}</td><td>${r.a}</td><td>${r.days}</td><td>${r.pc==null?"–":r.pc+"%"}</td></tr>`).join("")}</table></div></div>`;
